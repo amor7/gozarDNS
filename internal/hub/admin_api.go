@@ -958,9 +958,13 @@ func (s *Hub) aUpdateSettings(w http.ResponseWriter, r *http.Request, a *store.A
 				v = "toman"
 			}
 		case store.SetDNSAddress:
-			if v != "" && net.ParseIP(v) == nil {
-				return fail(400, "ip_invalid", "the DNS address must be an IP address")
+			l := splitDNS(v)
+			for _, a := range l {
+				if net.ParseIP(a) == nil {
+					return fail(400, "ip_invalid", "the DNS address must be an IP address")
+				}
 			}
+			v = strings.Join(l, " ")
 		case store.SetSupportTelegram, store.SetSupportBale:
 			v = handle(v)
 		case store.SetSupportWhatsApp, store.SetSupportPhone:

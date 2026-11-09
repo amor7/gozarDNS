@@ -8,6 +8,7 @@ import { Badge, Button, Card, CardHeader, CopyButton, cn, Field, Input, PageLoad
 import { BarChart } from "@shared/charts";
 import { Modal, useConfirm, useToast } from "@shared/overlay";
 import { useMe, useRefresh } from "../data";
+import { dnsPair } from "../guides";
 import { ProbeResult, useProbe } from "../probe";
 import type { Me } from "../types";
 
@@ -36,7 +37,7 @@ export function Home() {
         <UsageCard me={me} />
         <div className="lg:col-span-2 space-y-4">
           <ConnectionCard me={me} />
-          <DnsCard dns={me.dns} />
+          <DnsCard dns={dnsPair(me.dns_list, me.dns)} />
         </div>
       </div>
 
@@ -321,22 +322,55 @@ function ConnectionCard({ me }: { me: Me }) {
   );
 }
 
-function DnsCard({ dns }: { dns: string }) {
+function DnsCard({ dns }: { dns: [string, string] }) {
   const { t } = useI18n();
+  const one = dns[0] === dns[1];
   return (
     <Card className="p-5 relative overflow-hidden">
       <div className="text-xs font-semibold text-muted">{t("dns.title")}</div>
-      <div className="mt-3 rounded-2xl border border-dashed border-line-strong bg-surface-2 py-4 text-center">
-        <div className="ltr num text-[28px] font-black tracking-wide gradient-text">{dns || "—"}</div>
-      </div>
-      <p className="text-[13px] text-muted mt-3 leading-relaxed">{t("dns.sub")}</p>
-      <div className="grid grid-cols-2 gap-2 mt-4">
-        <CopyButton text={dns} size="md" />
-        <Link to="/setup">
-          <Button variant="soft" block>{t("dns.how")}</Button>
-        </Link>
-      </div>
+      {one ? (
+        <>
+          <div className="mt-3 rounded-2xl border border-dashed border-line-strong bg-surface-2 py-4 text-center">
+            <div className="ltr num text-[28px] font-black tracking-wide gradient-text">{dns[0] || "—"}</div>
+          </div>
+          <p className="text-[13px] text-muted mt-3 leading-relaxed">{t("dns.sub")}</p>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <CopyButton text={dns[0]} size="md" />
+            <Link to="/setup">
+              <Button variant="soft" block>{t("dns.how")}</Button>
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="mt-3">
+            <DnsRows dns={dns} />
+          </div>
+          <p className="text-[13px] text-muted mt-3 leading-relaxed">{t("dns.sub2")}</p>
+          <Link to="/setup" className="block mt-4">
+            <Button variant="soft" block>{t("dns.how")}</Button>
+          </Link>
+        </>
+      )}
     </Card>
+  );
+}
+
+/** DNS 1 and DNS 2, each with its own copy button. With one address it is
+ *  shown once, to enter in both fields. */
+export function DnsRows({ dns }: { dns: [string, string] }) {
+  const { t } = useI18n();
+  const rows = dns[0] === dns[1] ? [{ label: t("dns.both"), ip: dns[0] }] : [{ label: t("dns.first"), ip: dns[0] }, { label: t("dns.second"), ip: dns[1] }];
+  return (
+    <div className="space-y-2">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-surface-2 ps-4 pe-2 py-2">
+          <span className="text-xs font-semibold text-muted w-16 shrink-0">{r.label}</span>
+          <span className="flex-1 ltr num text-xl font-black tracking-wide gradient-text text-center">{r.ip || "—"}</span>
+          <CopyButton text={r.ip} iconOnly />
+        </div>
+      ))}
+    </div>
   );
 }
 

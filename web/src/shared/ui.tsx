@@ -339,10 +339,17 @@ export function useCopy() {
   return { copied, copy };
 }
 
-export function CopyButton({ text, label, className, size = "sm" }: { text: string; label?: string; className?: string; size?: "sm" | "md" }) {
+export function CopyButton({ text, label, className, size = "sm", iconOnly }: { text: string; label?: string; className?: string; size?: "sm" | "md"; iconOnly?: boolean }) {
   const { copied, copy } = useCopy();
   const { t } = useI18n();
   const done = copied === text;
+  if (iconOnly)
+    return (
+      <button type="button" onClick={() => copy(text)} aria-label={done ? t("ui.copied") : t("ui.copy")} title={done ? t("ui.copied") : t("ui.copy")}
+        className={cn("size-9 rounded-xl grid place-items-center shrink-0 transition-colors", done ? "bg-success-soft text-success" : "text-muted hover:text-fg hover:bg-surface-3", className)}>
+        {done ? <Check className="size-4" /> : <Copy className="size-4" />}
+      </button>
+    );
   return (
     <Button type="button" variant={done ? "success" : "secondary"} size={size} onClick={() => copy(text)} className={className} icon={done ? <Check className="size-4" /> : <Copy className="size-4" />}>
       {label !== undefined ? (done ? t("ui.copied") : label) : done ? t("ui.copied") : t("ui.copy")}
