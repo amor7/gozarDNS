@@ -28,6 +28,7 @@ export type Info = {
   gateways: string[];
   card_pay: boolean;
   dns: string;
+  dns_list: string[];
   your_ip: string;
   plans: PublicPlan[];
 };
@@ -72,4 +73,5 @@ export type Me = {
   usage: { day: string; bytes: number }[];
   payments: Payment[];
   dns: string;
+  dns_list: string[];
 };

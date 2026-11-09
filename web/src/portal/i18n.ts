@@ -143,6 +143,10 @@ const fa = {
   "dns.title": "آدرس DNS شما",
   "dns.sub": "این آدرس را به‌عنوان DNS اول و دوم دستگاه وارد کنید.",
   "dns.how": "راهنمای تنظیم",
+  "dns.sub2": "آدرس اول را در DNS اول و آدرس دوم را در DNS دوم دستگاه وارد کنید. اگر یکی در دسترس نبود، دستگاه خودش از دیگری استفاده می‌کند.",
+  "dns.first": "DNS اول",
+  "dns.second": "DNS دوم",
+  "dns.both": "هر دو DNS",
 
   "usage.title": "مصرف روزانه",
   "usage.sub": "۱۴ روز گذشته",
@@ -165,7 +169,7 @@ const fa = {
   "setup.test.fail": "این دستگاه هنوز از DNS سرویس استفاده نمی‌کند",
   "setup.test.fail.s": "DNS را طبق راهنما تنظیم کنید. «DNS امن» مرورگر و «Private DNS» اندروید را هم خاموش کنید. بعد دوباره امتحان کنید.",
   "setup.tips": "نکته‌های مهم",
-  "setup.tip1": "هر دو DNS اول و دوم را همین آدرس بگذارید. اگر DNS دوم چیز دیگری باشد، سرویس گاهی کار می‌کند و گاهی نه.",
+  "setup.tip1": "در DNS اول و دوم فقط آدرس‌های بالا را بگذارید. اگر یکی از آن‌ها DNS دیگری باشد (مثل گوگل یا شکن)، سرویس گاهی کار می‌کند و گاهی نه.",
   "setup.tip2": "در اندروید «Private DNS» و در کروم/فایرفاکس «Secure DNS» را خاموش کنید؛ وگرنه DNS دستگاه نادیده گرفته می‌شود.",
   "setup.tip3": "اگر اینترنتتان عوض شد (ریست مودم، سیم‌کارت دیگر)، از صفحهٔ خانه «ثبت این اتصال» را بزنید.",
 
@@ -381,6 +385,10 @@ const en: typeof fa = {
   "dns.title": "Your DNS address",
   "dns.sub": "Enter it as both the primary and secondary DNS on your device.",
   "dns.how": "Setup guide",
+  "dns.sub2": "Enter the first address as DNS 1 and the second as DNS 2. If one is unreachable your device uses the other.",
+  "dns.first": "DNS 1",
+  "dns.second": "DNS 2",
+  "dns.both": "Both DNS",
 
   "usage.title": "Daily usage",
   "usage.sub": "Last 14 days",
@@ -403,7 +411,7 @@ const en: typeof fa = {
   "setup.test.fail": "This device isn't using the service's DNS yet",
   "setup.test.fail.s": "Set DNS as the guide shows, and turn off your browser's Secure DNS and Android's Private DNS. Then try again.",
   "setup.tips": "Good to know",
-  "setup.tip1": "Use this address for both primary and secondary DNS. A different secondary makes the service work only some of the time.",
+  "setup.tip1": "Use only the addresses above for DNS 1 and DNS 2. If either is another DNS (Google, for example), the service works only some of the time.",
   "setup.tip2": "Turn off Android's Private DNS and Chrome/Firefox Secure DNS, or your device will ignore its DNS setting.",
   "setup.tip3": "If your connection changes (router restart, another SIM), press “Register this connection” on the home page.",
 

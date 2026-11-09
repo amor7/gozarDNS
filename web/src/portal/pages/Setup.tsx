@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Gamepad2, Lightbulb, Monitor, Router, Smartphone, TriangleAlert } from "lucide-react";
 import { useI18n } from "@shared/i18n";
-import { Card, CopyButton, cn } from "@shared/ui";
+import { Card, cn } from "@shared/ui";
 import { useMe } from "../data";
-import { guides, guideText } from "../guides";
+import { dnsPair, guides, guideText } from "../guides";
+import { DnsRows } from "./Home";
 
 const icons = { console: Gamepad2, phone: Smartphone, desktop: Monitor, router: Router };
 
 export function Setup() {
   const { t, lang } = useI18n();
   const me = useMe().data;
-  const dns = me?.dns || "";
+  const dns = dnsPair(me?.dns_list, me?.dns);
   const [active, setActive] = useState(guides[0].id);
   const g = guides.find((x) => x.id === active)!;
 
@@ -21,12 +22,9 @@ export function Setup() {
         <p className="text-muted mt-1">{t("setup.sub")}</p>
       </div>
 
-      <Card className="p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
-        <div className="flex-1 text-center sm:text-start">
-          <div className="text-xs text-muted font-semibold">{t("dns.title")}</div>
-          <div className="ltr num text-4xl font-black gradient-text mt-1 tracking-wide">{dns}</div>
-        </div>
-        <CopyButton text={dns} size="md" className="w-full sm:w-auto" />
+      <Card className="p-5 sm:p-6">
+        <div className="text-xs text-muted font-semibold mb-3">{t("dns.title")}</div>
+        <DnsRows dns={dns} />
       </Card>
 
       <Card className="overflow-hidden">
@@ -78,18 +76,20 @@ export function Setup() {
   );
 }
 
-/** Highlights the DNS address wherever a step mentions it. */
-function StepText({ text, dns }: { text: string; dns: string }) {
-  if (!dns || !text.includes(dns)) return <>{text}</>;
-  const parts = text.split(dns);
+/** Highlights the DNS addresses wherever a step mentions them. */
+function StepText({ text, dns }: { text: string; dns: [string, string] }) {
+  const ips = [...new Set(dns.filter(Boolean))];
+  if (!ips.length) return <>{text}</>;
+  const re = new RegExp("(" + ips.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")");
   return (
     <>
-      {parts.map((p, i) => (
-        <span key={i}>
-          {p}
-          {i < parts.length - 1 && <code className="ltr num inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-primary-soft text-primary font-bold">{dns}</code>}
-        </span>
-      ))}
+      {text.split(re).map((p, i) =>
+        ips.includes(p) ? (
+          <code key={i} className="ltr num inline-block px-2 py-0.5 mx-0.5 rounded-lg bg-primary-soft text-primary font-bold">{p}</code>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
     </>
   );
 }

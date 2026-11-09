@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -129,14 +130,52 @@ func (s *Hub) publicPlan(p *store.Plan) publicPlan {
 		p.SpeedKbps, p.MaxDevices, p.Color, s.planServices(p)}
 }
 
-func (s *Hub) dnsAddress(r *http.Request) string {
+// dnsAddresses is what customers enter as DNS 1 and DNS 2: the addresses
+// set in the console if any, otherwise every online gate in the order they
+// were added. A single gate gives one address, used for both.
+func (s *Hub) dnsAddresses(r *http.Request) []string {
 	if v := s.store.Setting(store.SetDNSAddress); v != "" {
-		return v
+		return splitDNS(v)
 	}
-	return r.Header.Get(proto.HeaderGateIP)
+	var out []string
+	if gates, err := s.store.Gates(); err == nil {
+		for _, g := range gates {
+			ip := g.PublicIP
+			if ip == "" {
+				ip = g.SeenIP
+			}
+			if g.Online && ip != "" && !slices.Contains(out, ip) {
+				out = append(out, ip)
+			}
+		}
+	}
+	if here := r.Header.Get(proto.HeaderGateIP); len(out) == 0 && here != "" {
+		out = append(out, here)
+	}
+	if len(out) > 2 {
+		out = out[:2]
+	}
+	return out
+}
+
+// splitDNS reads one or two addresses separated by spaces or commas.
+func splitDNS(v string) []string {
+	f := strings.FieldsFunc(v, func(r rune) bool { return r == ' ' || r == ',' || r == '،' || r == '\n' || r == '\t' })
+	if len(f) > 2 {
+		f = f[:2]
+	}
+	return f
+}
+
+func firstOr(l []string) string {
+	if len(l) == 0 {
+		return ""
+	}
+	return l[0]
 }
 
 func (s *Hub) pInfo(w http.ResponseWriter, r *http.Request) error {
+	dnsList := s.dnsAddresses(r)
 	set := s.store.Settings()
 	plans, err := s.store.Plans()
 	if err != nil {
@@ -162,7 +201,8 @@ func (s *Hub) pInfo(w http.ResponseWriter, r *http.Request) error {
 		"signup_open":  set[store.SetSignupOpen] == "1",
 		"gateways":     s.enabledGateways(set),
 		"card_pay":     set[store.SetCardPay] == "1",
-		"dns":          s.dnsAddress(r),
+		"dns":          firstOr(dnsList),
+		"dns_list":     dnsList,
 		"your_ip":      clientAddr(r).String(),
 		"plans":        pub,
 	})
@@ -301,6 +341,7 @@ func (s *Hub) pLogout(w http.ResponseWriter, r *http.Request) error {
 // ---------------------------------------------------------------- account
 
 func (s *Hub) pMe(w http.ResponseWriter, r *http.Request, u *store.User) error {
+	dnsList := s.dnsAddresses(r)
 	devs, err := s.store.Devices(u.ID)
 	if err != nil {
 		return err
@@ -348,7 +389,8 @@ func (s *Hub) pMe(w http.ResponseWriter, r *http.Request, u *store.User) error {
 		"ip_taken":    ipTaken,
 		"usage":       usage,
 		"payments":    pays,
-		"dns":         s.dnsAddress(r),
+		"dns":         firstOr(dnsList),
+		"dns_list":    dnsList,
 	})
 }
 
