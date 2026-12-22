@@ -140,14 +140,14 @@ func (gt *Gate) Run(ctx context.Context) error {
 	}
 	go gt.acceptLoop(httpsL, gt.handleTLS)
 	host, _, _ := net.SplitHostPort(gt.g.HTTPSListen)
-	for _, p := range proto.ExtraTLSPorts {
+	for _, p := range proto.ExtraPorts {
 		l, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(p)))
 		if err != nil {
-			gt.log.Warn("cannot listen on an extra HTTPS port", "port", p, "err", err)
+			gt.log.Warn("cannot listen on an extra port", "port", p, "err", err)
 			continue
 		}
 		defer l.Close()
-		go gt.acceptLoop(l, gt.handleExtraTLS(p))
+		go gt.acceptLoop(l, gt.handleExtra(p))
 	}
 	go gt.acceptLoop(httpL, gt.handleHTTP)
 

@@ -176,15 +176,15 @@ func (s *Hub) Run(ctx context.Context) error {
 	s.adminL = netx.NewChanListener(httpsL.Addr())
 	go func() { fail("admin", adminSrv2.ServeTLS(s.adminL, "", "")) }()
 	go s.acceptLoop(httpsL, s.handleTLS)
-	for _, p := range proto.ExtraTLSPorts {
+	for _, p := range proto.ExtraPorts {
 		l, err := net.Listen("tcp", ":"+strconv.Itoa(p))
 		if err != nil {
 			// Something else has it; only the services that use this port suffer.
-			s.log.Warn("cannot listen on an extra HTTPS port", "port", p, "err", err)
+			s.log.Warn("cannot listen on an extra port", "port", p, "err", err)
 			continue
 		}
 		defer l.Close()
-		go s.acceptLoop(l, s.handleExtraTLS(p))
+		go s.acceptLoop(l, s.handleExtra(p))
 	}
 
 	plain := &http.Server{
