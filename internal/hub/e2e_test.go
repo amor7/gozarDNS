@@ -132,6 +132,7 @@ func TestEndToEnd(t *testing.T) {
 			}()
 		}
 	}()
+	h.skipExtra = true // the gate under test needs those ports
 	h.dialHook = func(ctx context.Context, name, port string) (net.Conn, error) {
 		var d net.Dialer
 		if name == "stuck.playstation.com" {
@@ -305,8 +306,7 @@ func TestEndToEnd(t *testing.T) {
 	stuckThenSecond("tunnel")
 
 	// Port 1119 carries both TLS and plain HTTP (Battle.net). Through
-	// the tunnel: here gate and hub share an address, so going direct the
-	// gate would reach its own port.
+	// the tunnel: the hub under test leaves these ports to the gate.
 	for want, first := range map[string][]byte{
 		"tls!!": tlsHello(t, "store.playstation.com"),
 		"plain": []byte("GET / HTTP/1.1\r\nHost: store.playstation.com:1119\r\n\r\n"),
