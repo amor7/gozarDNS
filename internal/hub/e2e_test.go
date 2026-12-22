@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -84,7 +85,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 	defer st.Close()
 	plan := &store.Plan{Name: "Games", Price: 150000, MaxDevices: 2, QuotaBytes: 10 << 30, DurationDays: 30,
-		Groups: []string{"playstation/online", "playstation/download"}, Public: true, IsDefault: true}
+		Groups: []string{"playstation/online", "playstation/download", "blizzard/main"}, Public: true, IsDefault: true}
 	if err := st.SavePlan(plan); err != nil {
 		t.Fatal(err)
 	}
@@ -107,6 +108,7 @@ func TestEndToEnd(t *testing.T) {
 			stuck = append(stuck, c) // held open, never read
 		}
 	}()
+	var bnetName atomic.Value // the last name dialled on port 1119
 	// What answers on port 1119: it says which kind of traffic reached it.
 	bnetL, _ := net.Listen("tcp", "127.0.0.1:0")
 	defer bnetL.Close()
@@ -136,6 +138,7 @@ func TestEndToEnd(t *testing.T) {
 			return d.DialContext(ctx, "tcp", stuckL.Addr().String())
 		}
 		if port == "1119" {
+			bnetName.Store(name)
 			return d.DialContext(ctx, "tcp", bnetL.Addr().String())
 		}
 		return d.DialContext(ctx, "tcp", svcL.Addr().String())
@@ -322,10 +325,38 @@ func TestEndToEnd(t *testing.T) {
 		}
 	}
 
+	// The Battle.net app sends no server name: the gate uses the sign-in
+	// server the device last looked up, tunnel setting on or off.
+	nameless := func(want string) {
+		t.Helper()
+		c, err := net.Dial("tcp", "127.0.0.1:1119")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+		_, _ = c.Write(tlsHello(t, ""))
+		got := make([]byte, 5)
+		if _, err := io.ReadFull(c, got); err != nil || string(got) != "tls!!" {
+			t.Fatalf("no server name: got %q (%v)", got, err)
+		}
+		if n := bnetName.Load(); n != want {
+			t.Fatalf("no server name: carried to %v, want %s", n, want)
+		}
+	}
+	nameless("us.actual.battle.net")
+	eu := new(dns.Msg)
+	eu.SetQuestion("eu.actual.battle.net.", dns.TypeA)
+	if _, err := dns.Exchange(eu, "127.0.0.1:"+strconv.Itoa(dnsPort)); err != nil {
+		t.Fatal(err)
+	}
+	nameless("eu.actual.battle.net")
+
 	tunnelOff := "off"
 	_ = st.UpdateGate(g.ID, nil, nil, &tunnelOff)
 	waitFor(t, func() bool { gw.SyncNow(); return gw.Snapshot().Tunnel == "" })
 	stuckThenSecond("direct")
+	nameless("eu.actual.battle.net")
 
 	// A name outside the plan must not be carried.
 	if c, err := tls.Dial("tcp", gateCfg.Gate.HTTPSListen, &tls.Config{ServerName: "example.org", InsecureSkipVerify: true}); err == nil {

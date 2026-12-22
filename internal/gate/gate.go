@@ -50,6 +50,7 @@ type Gate struct {
 	hubAddr   string
 	kick      chan struct{}
 	tun       *tunnel
+	bnet      *bnetNames
 }
 
 func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
@@ -74,6 +75,7 @@ func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
 		hubTLS:  certs.PinnedConfig(g.Fingerprint, g.HubSNI),
 		hubAddr: g.HubAddr,
 		kick:    make(chan struct{}, 1),
+		bnet:    newBnetNames(),
 	}
 	gt.hubHTTP = &http.Client{
 		Timeout: 25 * time.Second,
@@ -97,6 +99,7 @@ func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
 		Log:      log,
 		Watch:    gt.watch,
 		Probes:   gt.probes,
+		OnRouted: gt.bnet.record,
 	}
 	if c, err := loadCache(gt.cachePath()); err == nil {
 		gt.state.apply(c.Revision, c.Config)

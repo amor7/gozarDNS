@@ -55,12 +55,19 @@ func (gt *Gate) handleExtra(port int) func(net.Conn) {
 			c.Close()
 			return
 		}
+		if name == "" && port == bnetPort {
+			// The hub could not read a name either, so this one always goes
+			// through the tunnel, which says where it is for.
+			gt.carry(pc, gt.bnet.lookup(netx.RemoteAddr(c)), 0, port)
+			return
+		}
 		gt.carry(pc, name, port, port)
 	}
 }
 
 // carry takes a customer connection to the hub: to hubPort when connecting
-// directly, or as a stream for the service port when tunnelling.
+// directly, or as a stream for the service port when tunnelling. With hubPort 0
+// it only ever tunnels.
 func (gt *Gate) carry(c net.Conn, name string, hubPort, service int) {
 	ip := netx.RemoteAddr(c)
 	cl, set, allowed := gt.state.who(ip)
@@ -77,10 +84,15 @@ func (gt *Gate) carry(c net.Conn, name string, hubPort, service int) {
 	}
 	var up net.Conn
 	var err error
-	if gt.state.useTunnel() {
+	if hubPort == 0 || gt.state.useTunnel() {
 		if up, err = gt.tun.dial(name, service); err != nil {
 			gt.log.Debug("tunnel unavailable, going direct", "name", name, "err", err)
 		}
+	}
+	if up == nil && hubPort == 0 {
+		gt.log.Warn("cannot carry a connection without a server name", "name", name, "err", err)
+		c.Close()
+		return
 	}
 	if up == nil {
 		up, err = net.DialTimeout("tcp4", net.JoinHostPort(gt.hubAddr, strconv.Itoa(hubPort)), dialTimeout)
