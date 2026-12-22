@@ -39,6 +39,7 @@ type Server struct {
 	Log      *slog.Logger
 	Watch    *Bus
 	Probes   *Probes
+	OnRouted func(ip netip.Addr, name string) // told of every routed lookup; may be nil
 	pins     pinner
 
 	Queries atomic.Int64
@@ -159,6 +160,9 @@ func (s *Server) ServeDNS(w dns.ResponseWriter, req *dns.Msg) {
 	switch action {
 	case rules.Route:
 		s.Routed.Add(1)
+		if s.OnRouted != nil {
+			s.OnRouted(src, name)
+		}
 		m := new(dns.Msg)
 		m.SetReply(req)
 		m.RecursionAvailable = true
