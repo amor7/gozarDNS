@@ -43,11 +43,11 @@ func hasSuffix(name string, list []string) bool {
 // gate's customer connection, carried to the name in the ClientHello.
 func (s *Hub) handleTLS(c net.Conn) { s.handleTLSOn(c, 443) }
 
-// handleExtraTLS carries an alternative HTTPS port. Only gates, and only to
-// the same port on the named host.
-func (s *Hub) handleExtraTLS(port int) func(net.Conn) {
+// handleExtra carries one of proto.ExtraPorts. Only gates, and only to the
+// same port on the named host.
+func (s *Hub) handleExtra(port int) func(net.Conn) {
 	return func(c net.Conn) {
-		name, pc, err := netx.PeekSNI(c, 10*time.Second)
+		name, pc, err := netx.PeekName(c, 10*time.Second)
 		if err != nil || !s.isGate(netx.RemoteAddr(c).String()) {
 			c.Close()
 			return

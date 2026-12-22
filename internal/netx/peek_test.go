@@ -37,6 +37,33 @@ func TestPeekSNIRejectsPlaintext(t *testing.T) {
 	}
 }
 
+func TestPeekName(t *testing.T) {
+	req := "GET /wow/versions HTTP/1.1\r\nHost: us.version.battle.net:1119\r\n\r\n"
+	a, b := net.Pipe()
+	go func() { _, _ = a.Write([]byte(req)) }()
+	name, conn, err := PeekName(b, 2*time.Second)
+	if err != nil || name != "us.version.battle.net" {
+		t.Fatalf("plain HTTP: %q %v", name, err)
+	}
+	got := make([]byte, len(req))
+	if _, err := io.ReadFull(conn, got); err != nil || string(got) != req {
+		t.Fatalf("plain HTTP replay broken: %v %q", err, got)
+	}
+
+	a, b = net.Pipe()
+	go func() {
+		_ = tls.Client(a, &tls.Config{ServerName: "us.actual.battle.net", InsecureSkipVerify: true}).Handshake()
+	}()
+	name, conn, err = PeekName(b, 2*time.Second)
+	if err != nil || name != "us.actual.battle.net" {
+		t.Fatalf("TLS: %q %v", name, err)
+	}
+	hdr := make([]byte, 5)
+	if _, err := io.ReadFull(conn, hdr); err != nil || hdr[0] != 0x16 {
+		t.Fatalf("TLS replay broken: %v %x", err, hdr)
+	}
+}
+
 func TestPeekHost(t *testing.T) {
 	a, b := net.Pipe()
 	req := "GET /pkg HTTP/1.1\r\nUser-Agent: x\r\nHOST: gst.prod.dl.playstation.net:80\r\n\r\nBODY"

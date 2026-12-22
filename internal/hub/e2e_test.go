@@ -107,10 +107,36 @@ func TestEndToEnd(t *testing.T) {
 			stuck = append(stuck, c) // held open, never read
 		}
 	}()
+	// What answers on port 1119: it says which kind of traffic reached it.
+	bnetL, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer bnetL.Close()
+	go func() {
+		for {
+			c, err := bnetL.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer c.Close()
+				b := make([]byte, 1)
+				if _, err := io.ReadFull(c, b); err != nil {
+					return
+				}
+				if b[0] == 0x16 {
+					_, _ = c.Write([]byte("tls!!"))
+				} else {
+					_, _ = c.Write([]byte("plain"))
+				}
+			}()
+		}
+	}()
 	h.dialHook = func(ctx context.Context, name, port string) (net.Conn, error) {
 		var d net.Dialer
 		if name == "stuck.playstation.com" {
 			return d.DialContext(ctx, "tcp", stuckL.Addr().String())
+		}
+		if port == "1119" {
+			return d.DialContext(ctx, "tcp", bnetL.Addr().String())
 		}
 		return d.DialContext(ctx, "tcp", svcL.Addr().String())
 	}
@@ -274,6 +300,27 @@ func TestEndToEnd(t *testing.T) {
 		}
 	}
 	stuckThenSecond("tunnel")
+
+	// Port 1119 carries both TLS and plain HTTP (Battle.net). Through
+	// the tunnel: here gate and hub share an address, so going direct the
+	// gate would reach its own port.
+	for want, first := range map[string][]byte{
+		"tls!!": tlsHello(t, "store.playstation.com"),
+		"plain": []byte("GET / HTTP/1.1\r\nHost: store.playstation.com:1119\r\n\r\n"),
+	} {
+		c, err := net.Dial("tcp", "127.0.0.1:1119")
+		if err != nil {
+			t.Fatalf("port 1119: %v", err)
+		}
+		_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+		_, _ = c.Write(first)
+		got := make([]byte, 5)
+		_, err = io.ReadFull(c, got)
+		c.Close()
+		if err != nil || string(got) != want {
+			t.Fatalf("port 1119: got %q (%v), want %q", got, err, want)
+		}
+	}
 
 	tunnelOff := "off"
 	_ = st.UpdateGate(g.ID, nil, nil, &tunnelOff)

@@ -47,10 +47,10 @@ func (gt *Gate) handleHTTP(c net.Conn) {
 	gt.carry(pc, host, gt.g.HubHTTPPort, 80)
 }
 
-// handleExtraTLS carries one of the alternative HTTPS ports to the same port.
-func (gt *Gate) handleExtraTLS(port int) func(net.Conn) {
+// handleExtra carries one of proto.ExtraPorts to the same port.
+func (gt *Gate) handleExtra(port int) func(net.Conn) {
 	return func(c net.Conn) {
-		name, pc, err := netx.PeekSNI(c, peekTimeout)
+		name, pc, err := netx.PeekName(c, peekTimeout)
 		if err != nil {
 			c.Close()
 			return

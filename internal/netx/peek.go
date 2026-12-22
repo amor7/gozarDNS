@@ -163,6 +163,23 @@ func (r *reader) vec16() ([]byte, bool) {
 	return v, true
 }
 
+// PeekName finds the name a connection is for on a port that carries both TLS
+// and plain HTTP: the ClientHello's server name, or the request's Host. The
+// returned conn replays everything that was read.
+func PeekName(c net.Conn, timeout time.Duration) (string, *Conn, error) {
+	_ = c.SetReadDeadline(time.Now().Add(timeout))
+	first := make([]byte, 1)
+	if _, err := io.ReadFull(c, first); err != nil {
+		_ = c.SetReadDeadline(time.Time{})
+		return "", Rewind(c, nil), err
+	}
+	rc := Rewind(c, first)
+	if first[0] == 0x16 {
+		return PeekSNI(rc, timeout)
+	}
+	return PeekHost(rc, timeout)
+}
+
 // PeekHost reads an HTTP/1.x request head and returns its Host, without the
 // port. The returned conn replays everything that was read from the socket.
 func PeekHost(c net.Conn, timeout time.Duration) (string, *Conn, error) {
