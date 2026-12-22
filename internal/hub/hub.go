@@ -58,7 +58,8 @@ type Hub struct {
 	restart chan struct{}
 
 	// dialHook replaces dialOut in tests, which cannot reach the internet.
-	dialHook func(ctx context.Context, name, port string) (net.Conn, error)
+	dialHook  func(ctx context.Context, name, port string) (net.Conn, error)
+	skipExtra bool // tests only: leave proto.ExtraPorts to a gate on the same machine
 }
 
 func New(cfg *config.Config, st *store.Store, logger *slog.Logger) (*Hub, error) {
@@ -177,6 +178,9 @@ func (s *Hub) Run(ctx context.Context) error {
 	go func() { fail("admin", adminSrv2.ServeTLS(s.adminL, "", "")) }()
 	go s.acceptLoop(httpsL, s.handleTLS)
 	for _, p := range proto.ExtraPorts {
+		if s.skipExtra {
+			break
+		}
 		l, err := net.Listen("tcp", ":"+strconv.Itoa(p))
 		if err != nil {
 			// Something else has it; only the services that use this port suffer.
