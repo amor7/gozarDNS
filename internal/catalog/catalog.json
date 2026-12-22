@@ -291,7 +291,12 @@
       "activision.com",
       "battle.net",
       "blizzard.com",
-      "callofduty.com"
+      "blz-contentstack-assets.akamaized.net",
+      "blz-contentstack-images.akamaized.net",
+      "blzprofile.akamaized.net",
+      "bnetaccount.akamaized.net",
+      "callofduty.com",
+      "forge.akamaized.net"
      ]
     }
    ]
