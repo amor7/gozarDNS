@@ -62,7 +62,7 @@ func (gt *Gate) controlSocket() (io.Closer, error) {
 		writeJSON(w, 200, gt.Snapshot())
 	})
 	mux.HandleFunc("GET /telegram", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, gt.tg.test())
+		writeJSON(w, 200, gt.TestTelegram())
 	})
 	// /check?name=example.com&user=ali (or &ip=1.2.3.4)
 	mux.HandleFunc("GET /check", func(w http.ResponseWriter, r *http.Request) {

@@ -266,15 +266,15 @@ type TelegramTest struct {
 	Error  string `json:"error,omitempty"`
 }
 
-// test asks every data centre a question through the hub.
-func (t *telegram) test() []TelegramTest {
+// TestTelegram asks every data centre a question through the hub.
+func (gt *Gate) TestTelegram() []TelegramTest {
 	out := make([]TelegramTest, len(proto.TelegramDCs))
 	var wg sync.WaitGroup
 	for i, dc := range proto.TelegramDCs {
 		wg.Go(func() {
 			out[i].DC = dc
 			start := time.Now()
-			c, err := t.gt.tun.open(proto.TelegramTarget + strconv.Itoa(dc))
+			c, err := gt.tun.open(proto.TelegramTarget + strconv.Itoa(dc))
 			if err == nil {
 				stop := time.AfterFunc(dialTimeout, func() { c.Close() })
 				err = mtproxy.Ping(c, dc)

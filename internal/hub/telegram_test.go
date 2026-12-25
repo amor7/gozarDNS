@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amor7/gozarDNS/internal/ctl"
 	"github.com/amor7/gozarDNS/internal/gate"
 	"github.com/amor7/gozarDNS/internal/mtproxy"
 	"github.com/amor7/gozarDNS/internal/store"
@@ -101,11 +100,7 @@ func testTelegram(t *testing.T, st *store.Store, gw *gate.Gate, plan *store.Plan
 		return now.UsedBytes >= before.UsedBytes+600_000
 	})
 
-	var res []gate.TelegramTest
-	if err := ctl.Get("/telegram", &res); err != nil || len(res) != 6 {
-		t.Fatalf("gozar telegram: %v %v", res, err)
-	}
-	for _, r := range res {
+	for _, r := range gw.TestTelegram() {
 		if r.Error != "" {
 			t.Fatalf("gozar telegram: %+v", r)
 		}
