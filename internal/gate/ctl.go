@@ -28,6 +28,9 @@ type Status struct {
 	SyncError string   `json:"sync_error,omitempty"`
 	Upstreams []string `json:"upstreams"`
 	Tunnel    string   `json:"tunnel,omitempty"`
+
+	TelegramUsers int `json:"telegram_users"` // who may use the proxy
+	TelegramConns int `json:"telegram_conns"` // connections open now
 }
 
 type CheckResult struct {
@@ -42,7 +45,9 @@ type CheckResult struct {
 func (gt *Gate) Snapshot() Status {
 	rev, enforce, clients, plans := gt.state.info()
 	errStr, _ := gt.syncErr.Load().(string)
+	tgUsers, tgConns := gt.tg.count()
 	return Status{
+		TelegramUsers: tgUsers, TelegramConns: tgConns,
 		Role: "gate", Version: buildinfo.Version, PublicIP: gt.selfIP.String(),
 		Hub: gt.hubAddr, Portal: gt.portalAddress(), Revision: rev, Enforce: enforce,
 		Clients: clients, Plans: plans, OpenConns: gt.openConns.Load(),
@@ -55,6 +60,9 @@ func (gt *Gate) controlSocket() (io.Closer, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, gt.Snapshot())
+	})
+	mux.HandleFunc("GET /telegram", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, gt.tg.test())
 	})
 	// /check?name=example.com&user=ali (or &ip=1.2.3.4)
 	mux.HandleFunc("GET /check", func(w http.ResponseWriter, r *http.Request) {

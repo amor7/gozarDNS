@@ -989,6 +989,35 @@
    ]
   },
   {
+   "id": "telegram",
+   "name": {
+    "fa": "تلگرام",
+    "en": "Telegram"
+   },
+   "category": "work",
+   "color": "#229ED9",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "پروکسی برنامه و نسخهٔ وب",
+      "en": "App proxy and web version"
+     },
+     "heavy": false,
+     "domains": [
+      "cdn-telegram.org",
+      "t.me",
+      "tdesktop.com",
+      "telegra.ph",
+      "telegram.dog",
+      "telegram.me",
+      "telegram.org",
+      "telesco.pe"
+     ]
+    }
+   ]
+  },
+  {
    "id": "discord",
    "name": {
     "fa": "Discord",

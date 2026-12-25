@@ -58,6 +58,7 @@ type Hub struct {
 	restart chan struct{}
 
 	// dialHook replaces dialOut in tests, which cannot reach the internet.
+	// For Telegram the name is "telegram" and the port the data centre.
 	dialHook  func(ctx context.Context, name, port string) (net.Conn, error)
 	skipExtra bool // tests only: leave proto.ExtraPorts to a gate on the same machine
 }

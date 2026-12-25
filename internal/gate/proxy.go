@@ -24,6 +24,9 @@ func (gt *Gate) handleTLS(c net.Conn) {
 		c.Close()
 		return
 	}
+	if gt.tg.serve(pc, name) {
+		return
+	}
 	if gt.g.PortalDomain != "" && name == gt.g.PortalDomain {
 		gt.portalL.Push(pc)
 		return
