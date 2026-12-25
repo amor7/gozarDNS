@@ -34,6 +34,7 @@ func (s *Hub) portalHandler() http.Handler {
 	mux.HandleFunc("POST /devices", s.wrap(s.userOnly(s.pClaim)))
 	mux.HandleFunc("PATCH /devices/{id}", s.wrap(s.userOnly(s.pRenameDevice)))
 	mux.HandleFunc("DELETE /devices/{id}", s.wrap(s.userOnly(s.pDeleteDevice)))
+	mux.HandleFunc("POST /telegram/reset", s.wrap(s.userOnly(s.pTelegramReset)))
 	mux.HandleFunc("POST /password", s.wrap(s.userOnly(s.pPassword)))
 	mux.HandleFunc("POST /payments", s.wrap(s.userOnly(s.pPayment)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -391,7 +392,16 @@ func (s *Hub) pMe(w http.ResponseWriter, r *http.Request, u *store.User) error {
 		"payments":    pays,
 		"dns":         firstOr(dnsList),
 		"dns_list":    dnsList,
+		"telegram":    s.telegramLinks(u),
 	})
+}
+
+func (s *Hub) pTelegramReset(w http.ResponseWriter, r *http.Request, u *store.User) error {
+	if err := s.store.ResetTelegramKey(u.ID); err != nil {
+		return err
+	}
+	s.store.Log(u.Username, "user", "telegram_reset")
+	return ok(w, nil)
 }
 
 func (s *Hub) pClaim(w http.ResponseWriter, r *http.Request, u *store.User) error {

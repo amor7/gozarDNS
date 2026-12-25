@@ -51,6 +51,7 @@ type Gate struct {
 	kick      chan struct{}
 	tun       *tunnel
 	bnet      *bnetNames
+	tg        *telegram
 }
 
 func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
@@ -101,8 +102,9 @@ func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
 		Probes:   gt.probes,
 		OnRouted: gt.bnet.record,
 	}
+	gt.tg = newTelegram(gt)
 	if c, err := loadCache(gt.cachePath()); err == nil {
-		gt.state.apply(c.Revision, c.Config)
+		gt.applyConfig(c.Revision, c.Config)
 		log.Info("serving the last known config until the hub answers", "revision", c.Revision, "saved", c.Saved.Format(time.RFC3339))
 	}
 	fallback, err := certs.SelfSigned(filepath.Join(cfg.DataDir, "tls"), "portal", []string{g.PublicIP, g.PortalDomain})
@@ -113,6 +115,11 @@ func New(cfg *config.Config, log *slog.Logger) (*Gate, error) {
 	gt.portal = newPortal(gt)
 	gt.tun = newTunnel(gt)
 	return gt, nil
+}
+
+func (gt *Gate) applyConfig(rev string, c *proto.GateConfig) {
+	gt.state.apply(rev, c)
+	gt.tg.apply(c.Telegram)
 }
 
 func (gt *Gate) cachePath() string { return filepath.Join(gt.cfg.DataDir, "gate-config.json") }

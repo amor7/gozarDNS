@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Activity, BarChart3, CalendarClock, CircleAlert, CircleCheck, Gauge, Headset, Laptop, MonitorSmartphone, Pencil, Plus, Radar, RefreshCw, ShieldAlert, Trash2, TrendingUp, TriangleAlert, Wifi, Zap } from "lucide-react";
+import { Activity, BarChart3, CalendarClock, CircleAlert, CircleCheck, Gauge, Headset, Laptop, MonitorSmartphone, Pencil, Plus, Radar, RefreshCw, Send, ShieldAlert, Trash2, TrendingUp, TriangleAlert, Wifi, Zap } from "lucide-react";
 import { api } from "@shared/api";
 import { useI18n } from "@shared/i18n";
 import { bytes, bytesParts, date, daysLeft, num, relative, shortDate, speed } from "@shared/format";
@@ -40,6 +40,8 @@ export function Home() {
           <DnsCard dns={dnsPair(me.dns_list, me.dns)} />
         </div>
       </div>
+
+      {!!me.telegram?.length && <TelegramCard links={me.telegram} />}
 
       <div className="grid lg:grid-cols-5 gap-4">
         <UsageChart me={me} />
@@ -352,6 +354,48 @@ function DnsCard({ dns }: { dns: [string, string] }) {
           </Link>
         </>
       )}
+    </Card>
+  );
+}
+
+/** The customer's own Telegram proxy: one button per gate. */
+function TelegramCard({ links }: { links: NonNullable<Me["telegram"]> }) {
+  const { t, lang } = useI18n();
+  const confirm = useConfirm();
+  const toast = useToast();
+  const refresh = useRefresh();
+  const reset = async () => {
+    if (!(await confirm({ title: t("tg.reset.q"), body: t("tg.reset.s"), confirm: t("tg.reset") }))) return;
+    try {
+      await api("/telegram/reset", { method: "POST" });
+      toast.success(t("tg.reset.done"));
+      refresh();
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+  return (
+    <Card>
+      <CardHeader icon={<Send className="size-[18px]" />} title={t("tg.title")} sub={t("tg.sub")} />
+      <div className="px-5 pb-5 lg:flex lg:items-center lg:gap-6">
+        <div className="space-y-2 lg:w-96 shrink-0">
+          {links.map((l, i) => (
+            <div key={l.gate} className="flex items-center gap-2">
+              <a href={l.url} className="flex-1 min-w-0">
+                <Button block icon={<Send className="size-4" />}>{links.length > 1 ? t("tg.connect.n", { n: num(i + 1, lang) }) : t("tg.connect")}</Button>
+              </a>
+              <CopyButton text={l.url} size="md" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 lg:mt-0">
+          <p className="text-[13px] text-muted leading-relaxed">{t("tg.note")}</p>
+          <button onClick={reset} className="mt-2 text-[13px] text-primary font-semibold inline-flex items-center gap-1.5 hover:underline">
+            <RefreshCw className="size-3.5" />
+            {t("tg.reset")}
+          </button>
+        </div>
+      </div>
     </Card>
   );
 }

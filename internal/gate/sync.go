@@ -80,6 +80,7 @@ func (gt *Gate) syncOnce(ctx context.Context, p *pending) (int, error) {
 			Refused:   gt.dns.Refused.Swap(0),
 			OpenConns: gt.openConns.Load(),
 			Tunnel:    gt.tun.status(gt.state.useTunnel()),
+			Telegram:  net.JoinHostPort(gt.tg.name, gt.tg.port),
 		},
 	}
 	body, _ := json.Marshal(req)
@@ -109,7 +110,7 @@ func (gt *Gate) syncOnce(ctx context.Context, p *pending) (int, error) {
 		return 0, fmt.Errorf("reading the hub's answer: %w", err)
 	}
 	if out.Config != nil && out.Revision != rev {
-		gt.state.apply(out.Revision, out.Config)
+		gt.applyConfig(out.Revision, out.Config)
 		if err := saveCache(gt.cachePath(), out.Revision, out.Config); err != nil {
 			gt.log.Warn("could not cache config", "err", err)
 		}

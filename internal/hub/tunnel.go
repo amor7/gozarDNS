@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/amor7/gozarDNS/internal/proto"
@@ -22,15 +23,19 @@ func (s *Hub) tunnel(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "HTTP/2 only", http.StatusBadRequest)
 		return
 	}
-	host, port, err := net.SplitHostPort(r.Header.Get(proto.HeaderTarget))
+	target := r.Header.Get(proto.HeaderTarget)
+	dc, telegram := strings.CutPrefix(target, proto.TelegramTarget)
+	host, port, err := net.SplitHostPort(target)
 	n, _ := strconv.Atoi(port)
-	if err != nil || !rules.ValidDomain(host) || !proto.ServicePort(n) {
+	if !telegram && (err != nil || !rules.ValidDomain(host) || !proto.ServicePort(n)) {
 		http.Error(w, "bad target", http.StatusBadRequest)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
 	var up net.Conn
-	if port != "80" {
+	if telegram {
+		up, err = s.dialTelegram(ctx, dc)
+	} else if port != "80" {
 		up, err = s.dialOut(ctx, host, port)
 	} else {
 		// Plain HTTP goes through the hub's own port-80 handler, which

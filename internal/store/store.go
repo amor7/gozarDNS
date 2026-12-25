@@ -246,6 +246,11 @@ UPDATE plans SET groups_json = json_insert(groups_json, '$[#]', 'photon/main')
 WHERE json_valid(groups_json)
   AND NOT EXISTS (SELECT 1 FROM json_each(plans.groups_json) WHERE value = 'photon/main');
 `,
+	// 5: every account's own key for the Telegram proxy
+	`
+ALTER TABLE users ADD COLUMN telegram_key TEXT NOT NULL DEFAULT '';
+UPDATE users SET telegram_key = lower(hex(randomblob(16)));
+`,
 }
 
 func (s *Store) migrate() error {

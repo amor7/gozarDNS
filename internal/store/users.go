@@ -1,7 +1,9 @@
 package store
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"strings"
 	"time"
@@ -37,10 +39,14 @@ type User struct {
 	State       string `json:"state"`
 	HasPassword bool   `json:"has_password"`
 
-	passHash string
+	passHash    string
+	telegramKey string
 }
 
 func (u *User) PassHash() string { return u.passHash }
+
+// TelegramKey is the secret in this account's Telegram proxy link, in hex.
+func (u *User) TelegramKey() string { return u.telegramKey }
 
 // computeState decides whether the account may be used right now.
 func (u *User) computeState(now int64) {
@@ -60,7 +66,7 @@ func (u *User) computeState(now int64) {
 
 const userCols = `u.id, u.username, u.display_name, u.phone, u.pass_hash, u.plan_id, COALESCE(p.name, ''),
 	u.enabled, u.quota_bytes, u.used_bytes, u.period_start, u.expires_at, u.speed_kbps, u.max_devices,
-	u.note, u.created_at, u.last_seen_at, (SELECT count(*) FROM devices d WHERE d.user_id = u.id)`
+	u.note, u.created_at, u.last_seen_at, u.telegram_key, (SELECT count(*) FROM devices d WHERE d.user_id = u.id)`
 
 const userFrom = ` FROM users u LEFT JOIN plans p ON p.id = u.plan_id `
 
@@ -70,7 +76,7 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var enabled int
 	err := row.Scan(&u.ID, &u.Username, &u.DisplayName, &u.Phone, &u.passHash, &plan, &u.PlanName,
 		&enabled, &u.QuotaBytes, &u.UsedBytes, &start, &exp, &u.SpeedKbps, &u.MaxDevices,
-		&u.Note, &u.CreatedAt, &seen, &u.Devices)
+		&u.Note, &u.CreatedAt, &seen, &u.telegramKey, &u.Devices)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -175,8 +181,8 @@ var ErrTaken = errors.New("taken")
 
 func (s *Store) CreateUser(n NewUser) (*User, error) {
 	now := time.Now().Unix()
-	res, err := s.db.Exec(`INSERT INTO users(username, display_name, phone, pass_hash, note, created_at, max_devices)
-		VALUES(?, ?, ?, ?, ?, ?, 2)`, n.Username, n.DisplayName, n.Phone, n.Password, n.Note, now)
+	res, err := s.db.Exec(`INSERT INTO users(username, display_name, phone, pass_hash, note, created_at, max_devices, telegram_key)
+		VALUES(?, ?, ?, ?, ?, ?, 2, ?)`, n.Username, n.DisplayName, n.Phone, n.Password, n.Note, now, newTelegramKey())
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return nil, ErrTaken
@@ -272,6 +278,20 @@ func (s *Store) SetUserPassword(id int64, hash string) error {
 	if err == nil {
 		_, err = s.db.Exec("DELETE FROM sessions WHERE kind = 'user' AND subject = ?", id)
 	}
+	return err
+}
+
+func newTelegramKey() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+// ResetTelegramKey gives the account a new proxy link; the old one stops
+// working, connections already open included.
+func (s *Store) ResetTelegramKey(id int64) error {
+	_, err := s.db.Exec("UPDATE users SET telegram_key = ? WHERE id = ?", newTelegramKey(), id)
+	s.touch()
 	return err
 }
 

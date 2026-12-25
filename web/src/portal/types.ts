@@ -72,6 +72,7 @@ export type Me = {
   ip_taken: boolean;
   usage: { day: string; bytes: number }[];
   payments: Payment[];
+  telegram?: { gate: string; url: string }[];
   dns: string;
   dns_list: string[];
 };

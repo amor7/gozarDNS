@@ -152,6 +152,16 @@ const fa = {
   "usage.sub": "۱۴ روز گذشته",
   "usage.total": "مجموع: {v}",
 
+  "tg.title": "پروکسی تلگرام",
+  "tg.sub": "دکمه را بزنید و در تلگرام «اتصال پروکسی» را تأیید کنید.",
+  "tg.connect": "اتصال تلگرام",
+  "tg.connect.n": "اتصال تلگرام، سرور {n}",
+  "tg.note": "این لینک مخصوص شماست و روی هر اینترنتی کار می‌کند؛ به تنظیم DNS یا ثبت آی‌پی نیاز ندارد. مصرفش از حجم پلن کم می‌شود، پس آن را به کسی ندهید.",
+  "tg.reset": "ساخت لینک جدید",
+  "tg.reset.q": "لینک جدید ساخته شود؟",
+  "tg.reset.s": "لینک قبلی تا یک دقیقهٔ دیگر روی همهٔ دستگاه‌ها قطع می‌شود و باید با لینک جدید وصل شوید.",
+  "tg.reset.done": "لینک جدید آماده است. تا یک دقیقهٔ دیگر کار می‌کند.",
+
   "svc.title": "سرویس‌های پلن شما",
   "svc.heavy": "شامل دانلود",
   "svc.more": "و {n} سرویس دیگر",
@@ -393,6 +403,16 @@ const en: typeof fa = {
   "usage.title": "Daily usage",
   "usage.sub": "Last 14 days",
   "usage.total": "Total: {v}",
+
+  "tg.title": "Telegram proxy",
+  "tg.sub": "Tap the button, then confirm “Connect proxy” in Telegram.",
+  "tg.connect": "Connect Telegram",
+  "tg.connect.n": "Connect Telegram, server {n}",
+  "tg.note": "This link is yours alone and works on any internet connection, with no DNS setting or registered address. What it carries counts against your plan's data, so keep it to yourself.",
+  "tg.reset": "Make a new link",
+  "tg.reset.q": "Make a new link?",
+  "tg.reset.s": "Within a minute the old link stops working on every device, and you will need to connect with the new one.",
+  "tg.reset.done": "Your new link is ready. It starts working within a minute.",
 
   "svc.title": "Services in your plan",
   "svc.heavy": "incl. downloads",

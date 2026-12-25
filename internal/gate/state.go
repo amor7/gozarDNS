@@ -92,6 +92,9 @@ func (s *state) apply(rev string, c *proto.GateConfig) {
 	for _, cl := range clients {
 		want[cl.user] = cl.kbps
 	}
+	for _, u := range c.Telegram { // may have no registered address at all
+		want[u.User] = u.Kbps
+	}
 	for uid, l := range s.limits {
 		if want[uid] != l.kbps {
 			delete(s.limits, uid)

@@ -60,6 +60,11 @@ func (t *tunnel) status(on bool) string {
 }
 
 func (t *tunnel) dial(name string, port int) (net.Conn, error) {
+	return t.open(net.JoinHostPort(name, strconv.Itoa(port)))
+}
+
+// open starts a stream to target, as proto.HeaderTarget describes it.
+func (t *tunnel) open(target string) (net.Conn, error) {
 	if time.Now().Unix() < t.restUntil.Load() {
 		return nil, errTunnelResting
 	}
@@ -67,7 +72,7 @@ func (t *tunnel) dial(name string, port int) (net.Conn, error) {
 	pr, pw := io.Pipe()
 	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, t.url, pr)
 	req.Header.Set("Authorization", "Bearer "+t.gt.g.GateID+"."+t.gt.g.Secret)
-	req.Header.Set(proto.HeaderTarget, net.JoinHostPort(name, strconv.Itoa(port)))
+	req.Header.Set(proto.HeaderTarget, target)
 	req.ContentLength = -1
 
 	// Headers must come back quickly; the stream itself may then live long.
@@ -89,7 +94,7 @@ func (t *tunnel) dial(name string, port int) (net.Conn, error) {
 		pw.Close()
 		if resp.StatusCode == http.StatusBadGateway {
 			// The hub is fine; that one destination is not.
-			return nil, fmt.Errorf("tunnel: hub cannot reach %s", name)
+			return nil, fmt.Errorf("tunnel: hub cannot reach %s", target)
 		}
 		err := fmt.Errorf("tunnel: hub answered %s", resp.Status)
 		t.fail(err)

@@ -49,6 +49,7 @@ Everyday
 On a gate
   watch [user|ip]       stream DNS lookups live - who asked for what, and what happened
   check <domain> [user] what the gate does with a name, for everyone or one customer
+  telegram              can this gate reach Telegram through the hub
 
 On the hub
   admin url             where the admin console is
@@ -84,6 +85,8 @@ func Main(args []string) int {
 		err = cmdStatus(*cfgPath)
 	case "watch":
 		err = cmdWatch(a)
+	case "telegram":
+		err = cmdTelegram()
 	case "check":
 		err = cmdCheck(a)
 	case "logs":
@@ -232,6 +235,7 @@ func cmdStatus(cfgPath string) error {
 		fmt.Sprintf("connections %d open", s.OpenConns),
 		"upstream    " + strings.Join(s.Upstreams, ", "),
 		"tunnel      " + map[string]string{"": dim("off"), "up": green("up"), "down": red("down - going direct")}[s.Tunnel],
+		fmt.Sprintf("telegram    %d customers may use the proxy, %d connections open", s.TelegramUsers, s.TelegramConns),
 	})
 	return nil
 }
@@ -337,6 +341,26 @@ func cmdCheck(a []string) error {
 		fmt.Printf("%s: %s - rule on %s\n", r.Name, cyan("resolved to reachable addresses only"), r.Matched)
 	default:
 		fmt.Printf("%s: %s for %s\n", r.Name, dim("not routed"), who)
+	}
+	return nil
+}
+
+func cmdTelegram() error {
+	var res []gate.TelegramTest
+	if err := ctl.Get("/telegram", &res); err != nil {
+		return err
+	}
+	bad := 0
+	for _, r := range res {
+		if r.Error != "" {
+			bad++
+			fmt.Printf("data centre %-4d %s  %s\n", r.DC, red("failed"), dim(r.Error))
+		} else {
+			fmt.Printf("data centre %-4d %s  %d ms\n", r.DC, green("ok"), r.Millis)
+		}
+	}
+	if bad == len(res) {
+		return errors.New("this gate cannot reach Telegram through the hub - are both on this version, and does the gate reach the hub's port 443?")
 	}
 	return nil
 }

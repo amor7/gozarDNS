@@ -27,6 +27,7 @@ import (
 	"github.com/amor7/gozarDNS/internal/config"
 	"github.com/amor7/gozarDNS/internal/ctl"
 	"github.com/amor7/gozarDNS/internal/gate"
+	"github.com/amor7/gozarDNS/internal/mtproxy"
 	"github.com/amor7/gozarDNS/internal/store"
 )
 
@@ -132,9 +133,25 @@ func TestEndToEnd(t *testing.T) {
 			}()
 		}
 	}()
+	var telegramDC atomic.Value // the last data centre dialled
+	tgL, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer tgL.Close()
+	go func() {
+		for {
+			c, err := tgL.Accept()
+			if err != nil {
+				return
+			}
+			go mtproxy.ServeFakeDC(c)
+		}
+	}()
 	h.skipExtra = true // the gate under test needs those ports
 	h.dialHook = func(ctx context.Context, name, port string) (net.Conn, error) {
 		var d net.Dialer
+		if name == "telegram" {
+			telegramDC.Store(port)
+			return d.DialContext(ctx, "tcp", tgL.Addr().String())
+		}
 		if name == "stuck.playstation.com" {
 			return d.DialContext(ctx, "tcp", stuckL.Addr().String())
 		}
@@ -357,6 +374,8 @@ func TestEndToEnd(t *testing.T) {
 	waitFor(t, func() bool { gw.SyncNow(); return gw.Snapshot().Tunnel == "" })
 	stuckThenSecond("direct")
 	nameless("eu.actual.battle.net")
+
+	testTelegram(t, st, gw, plan, gateCfg.Gate.HTTPSListen, &telegramDC, call)
 
 	// A name outside the plan must not be carried.
 	if c, err := tls.Dial("tcp", gateCfg.Gate.HTTPSListen, &tls.Config{ServerName: "example.org", InsecureSkipVerify: true}); err == nil {

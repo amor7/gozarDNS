@@ -380,7 +380,7 @@ func (s *Hub) aUser(w http.ResponseWriter, r *http.Request, a *store.Admin) erro
 	devs, _ := s.store.Devices(id)
 	usage, _ := s.store.DailyUsage(id, 30)
 	pays, _ := s.store.Payments("", id, 20)
-	return ok(w, map[string]any{"user": u, "devices": devs, "usage": usage, "payments": pays})
+	return ok(w, map[string]any{"user": u, "devices": devs, "usage": usage, "payments": pays, "telegram": s.telegramLinks(u)})
 }
 
 func (s *Hub) aUpdateUser(w http.ResponseWriter, r *http.Request, a *store.Admin) error {

@@ -19,8 +19,12 @@ var ErrNotTLS = errors.New("not a TLS ClientHello")
 // Conn is a net.Conn whose first bytes have already been read once.
 type Conn struct {
 	net.Conn
-	r io.Reader
+	r      io.Reader
+	prefix []byte
 }
+
+// Peeked is what was read ahead and will be replayed.
+func (c *Conn) Peeked() []byte { return c.prefix }
 
 func (c *Conn) Read(p []byte) (int, error) { return c.r.Read(p) }
 
@@ -33,7 +37,7 @@ func (c *Conn) CloseWrite() error {
 }
 
 func Rewind(c net.Conn, prefix []byte) *Conn {
-	return &Conn{Conn: c, r: io.MultiReader(bytes.NewReader(prefix), c)}
+	return &Conn{Conn: c, r: io.MultiReader(bytes.NewReader(prefix), c), prefix: prefix}
 }
 
 const maxHello = 64 * 1024

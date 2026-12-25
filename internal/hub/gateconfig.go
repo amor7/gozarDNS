@@ -17,6 +17,10 @@ import (
 // plan routes them when it lists this key among its groups.
 const CustomGroup = "custom/main"
 
+// TelegramGroup is the catalogue group that, besides Telegram's own names for
+// the web version, gives a plan the proxy for the Telegram app.
+const TelegramGroup = "telegram/main"
+
 // exceptions returns the names excepted from routing for every plan: the
 // built-in rules that are switched on, plus the operator's own "direct" names.
 func (s *Hub) exceptions(custom []store.CustomDomain) (direct, pin []string) {
@@ -74,7 +78,9 @@ func (s *Hub) gateConfig(g *store.Gate) (*proto.GateConfig, string, error) {
 		Clients: []proto.Client{},
 		Brand:   s.store.Setting(store.SetBrand),
 	}
+	telegram := map[int64]bool{}
 	for _, p := range plans {
+		telegram[p.ID] = slices.Contains(p.Groups, TelegramGroup)
 		cfg.Plans[p.ID] = s.planSpec(p, custom, direct, pin)
 	}
 	if def, err := s.store.DefaultPlan(); err == nil {
@@ -86,7 +92,14 @@ func (s *Hub) gateConfig(g *store.Gate) (*proto.GateConfig, string, error) {
 		return nil, "", err
 	}
 	for _, u := range users {
-		if u.State != store.StateActive || u.Devices == 0 {
+		if u.State != store.StateActive {
+			continue
+		}
+		if telegram[*u.PlanID] {
+			cfg.Telegram = append(cfg.Telegram, proto.TelegramUser{User: u.ID, Name: u.Username, Key: u.TelegramKey(),
+				Kbps: u.SpeedKbps, MaxIPs: u.MaxDevices + telegramSpareIPs})
+		}
+		if u.Devices == 0 {
 			continue
 		}
 		devs, err := s.store.Devices(u.ID)
@@ -97,6 +110,7 @@ func (s *Hub) gateConfig(g *store.Gate) (*proto.GateConfig, string, error) {
 			cfg.Clients = append(cfg.Clients, proto.Client{IP: d.IP, User: u.ID, Name: u.Username, Plan: *u.PlanID, Kbps: u.SpeedKbps})
 		}
 	}
+	sort.Slice(cfg.Telegram, func(i, j int) bool { return cfg.Telegram[i].User < cfg.Telegram[j].User })
 	sort.Slice(cfg.Clients, func(i, j int) bool { return cfg.Clients[i].IP < cfg.Clients[j].IP })
 
 	cfg.Tunnel = g.Tunnel == "on"
