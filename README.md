@@ -46,7 +46,7 @@ Everything — DNS server, proxy, speed limiting, usage accounting, STUN, certif
 | **Customer portal** | Sign-up, one-tap device registration, usage ring and daily chart, register this connection in one tap or another network's address by hand (a console at home), per-device setup guides (PS5, Xbox, Switch, Android, iPhone, Windows, macOS, router), a live *“is my DNS set up?”* test |
 | **Admin console** | Live dashboard, customers with search / filters / Ctrl-K palette, plan editor with a visual service picker, receipt review, gate health, activity log, backup and restore |
 | **Payments** | ZarinPal, IDPay and PayPing — each switched on or off on its own, verified from the gate inside Iran, plan renewed the moment the bank confirms — and/or card transfer with a photo of the receipt for you to approve |
-| **Plans** | Price, data quota, duration, speed cap, device limit, and exactly which services are routed — down to single domains |
+| **Plans** | Price, data quota, duration, speed cap, device limit, and exactly which services are routed — down to single domains. A plan can be hidden from sale, and services can be switched on or off for a single customer, whatever their plan says |
 | **Accounting** | Per-customer byte counting in the proxy itself, idempotent sync, daily history, automatic expiry and period reset |
 | **Telegram** | A personal MTProto proxy link for each customer, on port 443 of the gate: counted against the plan, cut off with it, no DNS setting needed. Included only in plans where you tick *Telegram*; give the gate a portal domain, so that the name the app announces is really its own |
 | **Speed caps** | Paced, not dropped: capped downloads run smoothly, just slower |

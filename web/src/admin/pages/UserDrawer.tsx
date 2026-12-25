@@ -9,6 +9,7 @@ import { BarChart } from "@shared/charts";
 import { Drawer, Modal, useConfirm, useToast } from "@shared/overlay";
 import type { Device, Payment, Plan, User } from "../types";
 import { KV, StateBadge } from "../components";
+import { UserServices } from "./UserServices";
 
 type Detail = { user: User; devices: Device[]; usage: { day: string; bytes: number }[]; payments: Payment[]; telegram: { gate: string; url: string }[] };
 
@@ -18,7 +19,7 @@ export function UserDrawer({ id, onClose }: { id: number; onClose: () => void })
   const qc = useQueryClient();
   const toast = useToast();
   const confirm = useConfirm();
-  const [tab, setTab] = useState<"overview" | "edit" | "devices" | "payments">("overview");
+  const [tab, setTab] = useState<"overview" | "services" | "edit" | "devices" | "payments">("overview");
   const [planOpen, setPlanOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [newPw, setNewPw] = useState<string | null>(null);
@@ -115,8 +116,9 @@ export function UserDrawer({ id, onClose }: { id: number; onClose: () => void })
                   </div>
                 </Card>
 
-                <Segmented value={tab} onChange={setTab} className="w-full [&>button]:flex-1" options={[
+                <Segmented value={tab} onChange={setTab} className="w-full overflow-x-auto [scrollbar-width:none] [&>button]:flex-1 max-sm:gap-0 max-sm:[&>button]:px-1.5" options={[
                   { value: "overview", label: t("user.overview") },
+                  { value: "services", label: t("user.services") },
                   { value: "edit", label: t("user.edit") },
                   { value: "devices", label: `${t("user.devices")} · ${num(devices.length, lang)}` },
                   { value: "payments", label: t("user.payments") },
@@ -138,6 +140,7 @@ export function UserDrawer({ id, onClose }: { id: number; onClose: () => void })
                     </Card>
                   </>
                 )}
+                {tab === "services" && <UserServices u={u} onSaved={refresh} />}
                 {tab === "edit" && <EditForm u={u} onSaved={refresh} />}
                 {tab === "devices" && <DevicesTab id={id} devices={devices} onChange={refresh} />}
                 {tab === "payments" && (
@@ -315,7 +318,7 @@ function PlanModal({ u, onClose, onDone }: { u: User; onClose: () => void; onDon
       footer={<><Button variant="secondary" onClick={onClose}>{t("ui.cancel")}</Button><Button onClick={submit} loading={busy} disabled={!planId}>{t("ui.confirm")}</Button></>}>
       <Field label={t("user.plan")}>
         <Select value={planId} onChange={(e) => setPlanId(Number(e.target.value))}>
-          {plans.data?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          {plans.data?.map((x) => <option key={x.id} value={x.id}>{x.name}{!x.public && ` (${t("plans.hidden")})`}</option>)}
         </Select>
       </Field>
       {p && (

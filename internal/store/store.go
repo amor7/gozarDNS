@@ -251,6 +251,10 @@ WHERE json_valid(groups_json)
 ALTER TABLE users ADD COLUMN telegram_key TEXT NOT NULL DEFAULT '';
 UPDATE users SET telegram_key = lower(hex(randomblob(16)));
 `,
+	// 6: services switched on or off for one account, whatever its plan says
+	`
+ALTER TABLE users ADD COLUMN services_json TEXT NOT NULL DEFAULT '{}';
+`,
 }
 
 func (s *Store) migrate() error {

@@ -4,7 +4,9 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 )
@@ -38,6 +40,9 @@ type User struct {
 	Devices     int    `json:"devices"`
 	State       string `json:"state"`
 	HasPassword bool   `json:"has_password"`
+	// Services are this account's own exceptions to its plan: group key to
+	// on or off. They stay when the plan is renewed or changed.
+	Services map[string]bool `json:"services"`
 
 	passHash    string
 	telegramKey string
@@ -47,6 +52,31 @@ func (u *User) PassHash() string { return u.passHash }
 
 // TelegramKey is the secret in this account's Telegram proxy link, in hex.
 func (u *User) TelegramKey() string { return u.telegramKey }
+
+// Adjust returns the plan as this account has it: p itself when the account's
+// exceptions change nothing, otherwise a copy with its groups adjusted.
+func (u *User) Adjust(p *Plan) *Plan {
+	groups := []string{}
+	for _, g := range p.Groups {
+		if on, set := u.Services[g]; on || !set {
+			groups = append(groups, g)
+		}
+	}
+	changed := len(groups) != len(p.Groups)
+	added := []string{}
+	for g, on := range u.Services {
+		if on && !slices.Contains(p.Groups, g) {
+			added = append(added, g)
+		}
+	}
+	if !changed && len(added) == 0 {
+		return p
+	}
+	slices.Sort(added)
+	own := *p
+	own.Groups = append(groups, added...)
+	return &own
+}
 
 // computeState decides whether the account may be used right now.
 func (u *User) computeState(now int64) {
@@ -66,7 +96,7 @@ func (u *User) computeState(now int64) {
 
 const userCols = `u.id, u.username, u.display_name, u.phone, u.pass_hash, u.plan_id, COALESCE(p.name, ''),
 	u.enabled, u.quota_bytes, u.used_bytes, u.period_start, u.expires_at, u.speed_kbps, u.max_devices,
-	u.note, u.created_at, u.last_seen_at, u.telegram_key, (SELECT count(*) FROM devices d WHERE d.user_id = u.id)`
+	u.note, u.created_at, u.last_seen_at, u.telegram_key, u.services_json, (SELECT count(*) FROM devices d WHERE d.user_id = u.id)`
 
 const userFrom = ` FROM users u LEFT JOIN plans p ON p.id = u.plan_id `
 
@@ -74,9 +104,10 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	u := &User{}
 	var plan, start, exp, seen sql.NullInt64
 	var enabled int
+	var services string
 	err := row.Scan(&u.ID, &u.Username, &u.DisplayName, &u.Phone, &u.passHash, &plan, &u.PlanName,
 		&enabled, &u.QuotaBytes, &u.UsedBytes, &start, &exp, &u.SpeedKbps, &u.MaxDevices,
-		&u.Note, &u.CreatedAt, &seen, &u.telegramKey, &u.Devices)
+		&u.Note, &u.CreatedAt, &seen, &u.telegramKey, &services, &u.Devices)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -84,6 +115,10 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 		return nil, err
 	}
 	u.PlanID, u.PeriodStart, u.ExpiresAt, u.LastSeenAt = ptr(plan), ptr(start), ptr(exp), ptr(seen)
+	_ = json.Unmarshal([]byte(services), &u.Services)
+	if u.Services == nil {
+		u.Services = map[string]bool{}
+	}
 	u.Enabled = enabled == 1
 	u.HasPassword = u.passHash != ""
 	u.computeState(time.Now().Unix())
@@ -211,6 +246,8 @@ type UserPatch struct {
 	MaxDevices  *int    `json:"max_devices"`
 	Note        *string `json:"note"`
 	PlanID      *int64  `json:"plan_id"` // switches routing only; ApplyPlan also resets the allowance
+	// Services replaces all of the account's exceptions; empty clears them.
+	Services *map[string]bool `json:"services"`
 }
 
 func (s *Store) UpdateUser(id int64, p UserPatch) error {
@@ -257,6 +294,13 @@ func (s *Store) UpdateUser(id int64, p UserPatch) error {
 		} else {
 			add("plan_id", *p.PlanID)
 		}
+	}
+	if p.Services != nil {
+		b := []byte("{}")
+		if len(*p.Services) > 0 {
+			b, _ = json.Marshal(*p.Services)
+		}
+		add("services_json", string(b))
 	}
 	if len(sets) == 0 {
 		return nil

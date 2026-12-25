@@ -372,7 +372,7 @@ func (s *Hub) pMe(w http.ResponseWriter, r *http.Request, u *store.User) error {
 	var plan any
 	if u.PlanID != nil {
 		if p, err := s.store.Plan(*u.PlanID); err == nil {
-			plan = s.publicPlan(p)
+			plan = s.publicPlan(u.Adjust(p))
 		}
 	}
 	return ok(w, map[string]any{
@@ -537,7 +537,7 @@ func (s *Hub) pPayment(w http.ResponseWriter, r *http.Request, u *store.User) er
 	amount, _ := strconv.ParseInt(strings.ReplaceAll(latinDigits(r.FormValue("amount")), ",", ""), 10, 64)
 	var planID *int64
 	if id, err := strconv.ParseInt(r.FormValue("plan_id"), 10, 64); err == nil && id > 0 {
-		if p, err := s.store.Plan(id); err == nil {
+		if p, err := s.store.Plan(id); err == nil && p.Public { // hidden plans are not for sale
 			planID = &p.ID
 			if amount <= 0 {
 				amount = p.Price

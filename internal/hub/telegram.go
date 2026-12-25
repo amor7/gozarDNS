@@ -57,14 +57,14 @@ type telegramLink struct {
 }
 
 // telegramLinks are the customer's proxy links, one for each online gate that
-// can serve them. Empty when their plan does not include Telegram or is not
+// can serve them. Empty when they do not have Telegram or their plan is not
 // active.
 func (s *Hub) telegramLinks(u *store.User) []telegramLink {
 	out := []telegramLink{}
 	if u.State != store.StateActive {
 		return out
 	}
-	if p, err := s.store.Plan(*u.PlanID); err != nil || !slices.Contains(p.Groups, TelegramGroup) {
+	if p, err := s.store.Plan(*u.PlanID); err != nil || !slices.Contains(u.Adjust(p).Groups, TelegramGroup) {
 		return out
 	}
 	gates, _ := s.store.Gates()
