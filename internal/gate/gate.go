@@ -160,6 +160,12 @@ func (gt *Gate) Run(ctx context.Context) error {
 		go gt.acceptLoop(l, gt.handleExtra(p))
 	}
 	go gt.acceptLoop(httpL, gt.handleHTTP)
+	if l, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(whatsappPort))); err != nil {
+		gt.log.Warn("cannot listen on WhatsApp's port", "port", whatsappPort, "err", err)
+	} else {
+		defer l.Close()
+		go gt.acceptLoop(l, gt.handleWhatsApp)
+	}
 
 	// The portal: through 443 when its domain is asked for, and always on
 	// its own port for anyone who reaches it by address.
