@@ -65,7 +65,7 @@ export function Users() {
           </Select>
           <Select value={plan} onChange={(e) => set("plan", e.target.value)}>
             <option value="">{t("users.filter.plan")}: {t("ui.all")}</option>
-            {plans.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {plans.data?.map((p) => <option key={p.id} value={p.id}>{p.name}{!p.public && ` (${t("plans.hidden")})`}</option>)}
           </Select>
           <Select value={sort} onChange={(e) => set("sort", e.target.value)}>
             {["recent", "usage", "expiry", "seen", "name"].map((s) => <option key={s} value={s}>{t("users.sort." + s)}</option>)}
@@ -114,7 +114,7 @@ export function Users() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-muted">{u.plan_name || "—"}</td>
+                    <td className="px-3 py-3 text-muted">{u.plan_name || "—"}<OwnServices u={u} /></td>
                     <td className="px-3 py-3"><UsageCell u={u} /></td>
                     <td className="px-3 py-3"><ExpiryCell u={u} /></td>
                     <td className="px-3 py-3 text-center num">{num(u.devices, lang)}<span className="text-faint">/{num(u.max_devices, lang)}</span></td>
@@ -131,7 +131,7 @@ export function Users() {
                     <Avatar name={u.username} size={40} />
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold truncate">{u.display_name || u.username}</div>
-                      <div className="text-xs text-muted">{u.plan_name || "—"}</div>
+                      <div className="text-xs text-muted">{u.plan_name || "—"}<OwnServices u={u} /></div>
                     </div>
                     <StateBadge state={u.state} />
                   </div>
@@ -152,6 +152,13 @@ export function Users() {
       {creating && <CreateUser plans={plans.data || []} onClose={() => setCreating(false)} />}
     </div>
   );
+}
+
+/** Marks customers with services of their own. */
+function OwnServices({ u }: { u: User }) {
+  const { t } = useI18n();
+  if (Object.keys(u.services).length === 0) return null;
+  return <span className="ms-2 text-xs font-semibold text-primary whitespace-nowrap">{t("users.own")}</span>;
 }
 
 function UsageCell({ u }: { u: User }) {
@@ -235,7 +242,7 @@ function CreateUser({ plans, onClose }: { plans: Plan[]; onClose: () => void }) 
         <Field label={t("user.new.plan")}>
           <Select value={f.plan_id} onChange={(e) => setF({ ...f, plan_id: Number(e.target.value) })}>
             <option value={0}>{t("user.new.plan.none")}</option>
-            {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {plans.map((p) => <option key={p.id} value={p.id}>{p.name}{!p.public && ` (${t("plans.hidden")})`}</option>)}
           </Select>
         </Field>
         <Field label={t("user.new.ip")}>

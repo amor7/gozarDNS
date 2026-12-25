@@ -376,6 +376,7 @@ func TestEndToEnd(t *testing.T) {
 	nameless("eu.actual.battle.net")
 
 	testTelegram(t, st, gw, plan, gateCfg.Gate.HTTPSListen, &telegramDC, call)
+	testServices(t, st, gw, plan, "127.0.0.1:"+strconv.Itoa(dnsPort), call)
 
 	// A name outside the plan must not be carried.
 	if c, err := tls.Dial("tcp", gateCfg.Gate.HTTPSListen, &tls.Config{ServerName: "example.org", InsecureSkipVerify: true}); err == nil {

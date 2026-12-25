@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"os"
@@ -392,6 +393,10 @@ func (s *Hub) aUpdateUser(w http.ResponseWriter, r *http.Request, a *store.Admin
 	if err := readJSON(r, &p); err != nil {
 		return err
 	}
+	if p.Services != nil {
+		valid := s.groupKeys()
+		maps.DeleteFunc(*p.Services, func(k string, _ bool) bool { return !valid[k] })
+	}
 	if err := s.store.UpdateUser(id, p); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			return errNotFound
@@ -399,7 +404,7 @@ func (s *Hub) aUpdateUser(w http.ResponseWriter, r *http.Request, a *store.Admin
 		return err
 	}
 	u, _ := s.store.User(id)
-	s.store.Log(a.Username, "user", "user_edited", u.Username)
+	s.store.Log(a.Username, "user", map[bool]string{true: "user_services", false: "user_edited"}[p.Services != nil], u.Username)
 	return ok(w, u)
 }
 
@@ -545,6 +550,15 @@ func (s *Hub) aPlans(w http.ResponseWriter, r *http.Request, a *store.Admin) err
 	return ok(w, out)
 }
 
+// groupKeys are the services a plan or an account may name.
+func (s *Hub) groupKeys() map[string]bool {
+	valid := map[string]bool{CustomGroup: true}
+	for _, k := range s.cat.AllGroupKeys() {
+		valid[k] = true
+	}
+	return valid
+}
+
 func (s *Hub) aSavePlan(w http.ResponseWriter, r *http.Request, a *store.Admin) error {
 	var p store.Plan
 	if err := readJSON(r, &p); err != nil {
@@ -559,10 +573,7 @@ func (s *Hub) aSavePlan(w http.ResponseWriter, r *http.Request, a *store.Admin) 
 	} else {
 		p.ID = 0
 	}
-	valid := map[string]bool{CustomGroup: true}
-	for _, k := range s.cat.AllGroupKeys() {
-		valid[k] = true
-	}
+	valid := s.groupKeys()
 	groups := []string{}
 	for _, g := range p.Groups {
 		if valid[g] && !slices.Contains(groups, g) {
