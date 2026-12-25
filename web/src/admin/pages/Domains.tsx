@@ -21,7 +21,7 @@ export function Domains() {
     <div className="space-y-5">
       <PageHeader title={t("domains.title")} sub={t("domains.sub")} />
       <LookupCard />
-      <div className="grid xl:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <CustomDomains c={c} />
         <Rules c={c} />
       </div>
@@ -122,7 +122,7 @@ function CustomDomains({ c }: { c: Catalog }) {
             <Globe className="size-4 text-faint" />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold ltr text-start truncate">{d.domain}</div>
-              <div className="text-xs text-muted truncate">{d.note || relative(d.added_at, l)}</div>
+              <div className="text-xs text-muted truncate">{t("domains.custom.subs")} · {d.note || relative(d.added_at, l)}</div>
             </div>
             <Badge tone={d.action === "route" ? "success" : "neutral"}>{t("domains.action." + d.action)}</Badge>
             <IconButton label={t("ui.delete")} className="hover:text-danger hover:bg-danger-soft" onClick={() => del(d.domain)}><Trash2 className="size-4" /></IconButton>
