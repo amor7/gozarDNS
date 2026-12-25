@@ -48,6 +48,7 @@ Everything — DNS server, proxy, speed limiting, usage accounting, STUN, certif
 | **Payments** | ZarinPal, IDPay and PayPing — each switched on or off on its own, verified from the gate inside Iran, plan renewed the moment the bank confirms — and/or card transfer with a photo of the receipt for you to approve |
 | **Plans** | Price, data quota, duration, speed cap, device limit, and exactly which services are routed — down to single domains |
 | **Accounting** | Per-customer byte counting in the proxy itself, idempotent sync, daily history, automatic expiry and period reset |
+| **Telegram** | A personal MTProto proxy link for each customer, on port 443 of the gate: counted against the plan, cut off with it, no DNS setting needed. Included only in plans where you tick *Telegram*; give the gate a portal domain, so that the name the app announces is really its own |
 | **Speed caps** | Paced, not dropped: capped downloads run smoothly, just slower |
 | **Security** | Argon2id passwords, hashed session tokens, TOTP two-step sign-in for admins, throttled logins, pinned hub certificate, no open proxy |
 | **Languages** | Persian (RTL, Solar Hijri dates, Persian digits) and English, light and dark themes, self-hosted fonts |
@@ -110,6 +111,7 @@ sudo gozar status              # what this machine is doing
 sudo gozar logs -f             # follow the logs (-e: warnings and errors only)
 sudo gozar watch sara          # gate: live DNS lookups of one customer
 sudo gozar check gemini.google.com sara   # gate: what happens to this name
+sudo gozar telegram            # gate: can it reach Telegram through the hub
 sudo gozar admin password      # hub: new admin password
 sudo gozar admin 2fa-off admin # hub: lost your phone
 sudo gozar gate add shiraz-1   # hub: join token for another gate

@@ -10,7 +10,7 @@ import { Drawer, Modal, useConfirm, useToast } from "@shared/overlay";
 import type { Device, Payment, Plan, User } from "../types";
 import { KV, StateBadge } from "../components";
 
-type Detail = { user: User; devices: Device[]; usage: { day: string; bytes: number }[]; payments: Payment[] };
+type Detail = { user: User; devices: Device[]; usage: { day: string; bytes: number }[]; payments: Payment[]; telegram: { gate: string; url: string }[] };
 
 export function UserDrawer({ id, onClose }: { id: number; onClose: () => void }) {
   const { t, lang } = useI18n();
@@ -43,7 +43,7 @@ export function UserDrawer({ id, onClose }: { id: number; onClose: () => void })
         <PageLoader />
       ) : (
         (() => {
-          const { user: u, devices, usage, payments } = q.data;
+          const { user: u, devices, usage, payments, telegram } = q.data;
           const unlimited = u.quota_bytes === 0;
           const days = daysLeft(u.expires_at);
           return (
@@ -131,6 +131,9 @@ export function UserDrawer({ id, onClose }: { id: number; onClose: () => void })
                     <Card className="px-5 py-2">
                       <KV k={t("user.created")} v={date(u.created_at, lang)} />
                       <KV k={t("user.lastseen")} v={u.last_seen_at ? relative(u.last_seen_at, lang) : t("ui.never")} />
+                      {telegram.map((l) => (
+                        <KV key={l.gate} k={<>{t("user.telegram")} · <span className="ltr">{l.gate}</span></>} v={<CopyButton text={l.url} />} />
+                      ))}
                       {u.note && <KV k={t("user.note")} v={<span className="font-normal">{u.note}</span>} />}
                     </Card>
                   </>

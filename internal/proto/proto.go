@@ -51,6 +51,14 @@ const (
 	HeaderTarget   = "X-Gozar-Target" // host:port a tunnel stream is for
 )
 
+// TelegramTarget before a data centre's number, in place of host:port, asks
+// for a tunnel stream to that Telegram data centre.
+const TelegramTarget = "telegram:"
+
+// TelegramDCs are the numbers a Telegram app may ask for; it negates one to
+// mean that data centre's media servers. 203 serves popular channels' files.
+var TelegramDCs = []int{1, 2, 3, 4, 5, 203}
+
 type SyncRequest struct {
 	// Batch makes usage idempotent: a batch the hub has already folded in is
 	// acknowledged without being counted twice, so a reply lost on the way
@@ -76,6 +84,9 @@ type GateStats struct {
 	Refused   int64  `json:"refused"`
 	OpenConns int64  `json:"open_conns"`
 	Tunnel    string `json:"tunnel,omitempty"` // "", "up" or "down"
+	// Telegram is the name:port under which this gate answers Telegram apps;
+	// empty from gates too old to.
+	Telegram string `json:"telegram,omitempty"`
 }
 
 type SyncResponse struct {
@@ -97,6 +108,17 @@ type GateConfig struct {
 	Clients     []Client             `json:"clients"`
 	Plans       map[int64]rules.Spec `json:"plans"`
 	Brand       string               `json:"brand"`
+	// Telegram lists who may use the Telegram proxy. Unlike Clients it does
+	// not depend on their address: the key in their link says who they are.
+	Telegram []TelegramUser `json:"telegram,omitempty"`
+}
+
+type TelegramUser struct {
+	User   int64  `json:"user"`
+	Name   string `json:"name"`
+	Key    string `json:"key"` // hex
+	Kbps   int    `json:"kbps"`
+	MaxIPs int    `json:"max_ips"` // addresses connected at the same time
 }
 
 type Client struct {
