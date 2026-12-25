@@ -78,9 +78,9 @@ func (s *Hub) gateConfig(g *store.Gate) (*proto.GateConfig, string, error) {
 		Clients: []proto.Client{},
 		Brand:   s.store.Setting(store.SetBrand),
 	}
-	telegram := map[int64]bool{}
+	byID := map[int64]*store.Plan{}
 	for _, p := range plans {
-		telegram[p.ID] = slices.Contains(p.Groups, TelegramGroup)
+		byID[p.ID] = p
 		cfg.Plans[p.ID] = s.planSpec(p, custom, direct, pin)
 	}
 	if def, err := s.store.DefaultPlan(); err == nil {
@@ -91,23 +91,43 @@ func (s *Hub) gateConfig(g *store.Gate) (*proto.GateConfig, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
+	// An account with exceptions to its plan gets a routing table of its own,
+	// under a negative number no plan can have. Accounts that come out the
+	// same share one. To a gate it is a plan like any other.
+	own := map[string]int64{}
 	for _, u := range users {
 		if u.State != store.StateActive {
 			continue
 		}
-		if telegram[*u.PlanID] {
+		base := byID[*u.PlanID]
+		if base == nil {
+			continue
+		}
+		plan := u.Adjust(base)
+		if slices.Contains(plan.Groups, TelegramGroup) {
 			cfg.Telegram = append(cfg.Telegram, proto.TelegramUser{User: u.ID, Name: u.Username, Key: u.TelegramKey(),
 				Kbps: u.SpeedKbps, MaxIPs: u.MaxDevices + telegramSpareIPs})
 		}
 		if u.Devices == 0 {
 			continue
 		}
+		table := plan.ID
+		if plan != base {
+			groups := slices.Clone(plan.Groups)
+			slices.Sort(groups)
+			k, _ := json.Marshal([][]string{groups, plan.Excluded})
+			if own[string(k)] == 0 {
+				own[string(k)] = -u.ID
+				cfg.Plans[-u.ID] = s.planSpec(plan, custom, direct, pin)
+			}
+			table = own[string(k)]
+		}
 		devs, err := s.store.Devices(u.ID)
 		if err != nil {
 			return nil, "", err
 		}
 		for _, d := range devs {
-			cfg.Clients = append(cfg.Clients, proto.Client{IP: d.IP, User: u.ID, Name: u.Username, Plan: *u.PlanID, Kbps: u.SpeedKbps})
+			cfg.Clients = append(cfg.Clients, proto.Client{IP: d.IP, User: u.ID, Name: u.Username, Plan: table, Kbps: u.SpeedKbps})
 		}
 	}
 	sort.Slice(cfg.Telegram, func(i, j int) bool { return cfg.Telegram[i].User < cfg.Telegram[j].User })

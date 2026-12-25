@@ -23,6 +23,7 @@ export type User = {
   devices: number;
   state: State;
   has_password: boolean;
+  services: Record<string, boolean>;
 };
 
 export type Device = { id: number; user_id: number; ip: string; label: string; added_at: number; last_seen_at: number | null };

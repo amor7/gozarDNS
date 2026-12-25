@@ -183,12 +183,13 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
   );
 }
 
-export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; disabled?: boolean }) {
+export function Switch({ checked, onChange, label, name, disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; name?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={name}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className="inline-flex items-center gap-2.5 disabled:opacity-50 text-start"

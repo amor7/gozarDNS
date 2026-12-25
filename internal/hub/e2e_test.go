@@ -394,6 +394,7 @@ func TestEndToEnd(t *testing.T) {
 	nameless("eu.actual.battle.net")
 
 	testTelegram(t, st, gw, plan, gateCfg.Gate.HTTPSListen, &telegramDC, call)
+	testServices(t, st, gw, plan, "127.0.0.1:"+strconv.Itoa(dnsPort), call)
 
 	// The WhatsApp app's own protocol, on each port it tries, reaches the chat
 	// server intact - for a plan that has WhatsApp, and no other.
