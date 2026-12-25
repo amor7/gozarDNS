@@ -199,8 +199,8 @@ func seedPlans(st *store.Store) error {
 	cat := catalog.Builtin()
 	var light, all []string
 	for _, s := range cat.Services {
-		if s.ID == "telegram" {
-			continue // a proxy on the gate is the operator's own decision
+		if s.Category == "social" || s.ID == "metaai" {
+			continue // who gets these is the operator's own decision
 		}
 		for _, g := range s.Groups {
 			k := catalog.GroupKey(s.ID, g.ID)
@@ -330,7 +330,7 @@ func setupGate(cfgPath string) error {
 		"  " + cyan(portal),
 		"",
 		bold("Open these ports") + dim(" in your provider's firewall:"),
-		"  udp+tcp 53, tcp 80, 443, 8443, 1119, 2053, 2083, 2087, 2096, udp 3478",
+		"  udp+tcp 53, tcp 80, 443, 8443, 1119, 2053, 2083, 2087, 2096, 5222, udp 3478",
 		"",
 		dim("The gate serves everyone until the first customer registers,"),
 		dim("then only registered addresses. Change that per gate in the console."),

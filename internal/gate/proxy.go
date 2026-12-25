@@ -1,6 +1,7 @@
 package gate
 
 import (
+	"errors"
 	"net"
 	"strconv"
 	"time"
@@ -20,6 +21,10 @@ const (
 // never terminates a customer's TLS session.
 func (gt *Gate) handleTLS(c net.Conn) {
 	name, pc, err := netx.PeekSNI(c, peekTimeout)
+	if errors.Is(err, netx.ErrNotTLS) && isWhatsApp(pc.Peeked()) {
+		gt.carryWhatsApp(pc)
+		return
+	}
 	if err != nil {
 		c.Close()
 		return
@@ -37,7 +42,16 @@ func (gt *Gate) handleTLS(c net.Conn) {
 // handleHTTP does the same for plain HTTP. Console game downloads travel
 // this way: their CDNs serve packages over HTTP only.
 func (gt *Gate) handleHTTP(c net.Conn) {
-	host, pc, err := netx.PeekHost(c, peekTimeout)
+	first, fc, err := netx.PeekBytes(c, whatsappPeek, peekTimeout)
+	if err != nil {
+		c.Close()
+		return
+	}
+	if isWhatsApp(first) {
+		gt.carryWhatsApp(fc)
+		return
+	}
+	host, pc, err := netx.PeekHost(fc, peekTimeout)
 	if err != nil {
 		c.Close()
 		return

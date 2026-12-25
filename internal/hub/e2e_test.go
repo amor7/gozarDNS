@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -145,6 +146,17 @@ func TestEndToEnd(t *testing.T) {
 			go mtproxy.ServeFakeDC(c)
 		}
 	}()
+	waL, _ := net.Listen("tcp", "127.0.0.1:0") // WhatsApp's chat server: echoes
+	defer waL.Close()
+	go func() {
+		for {
+			c, err := waL.Accept()
+			if err != nil {
+				return
+			}
+			go func() { defer c.Close(); _, _ = io.Copy(c, c) }()
+		}
+	}()
 	h.skipExtra = true // the gate under test needs those ports
 	h.dialHook = func(ctx context.Context, name, port string) (net.Conn, error) {
 		var d net.Dialer
@@ -154,6 +166,12 @@ func TestEndToEnd(t *testing.T) {
 		}
 		if name == "stuck.playstation.com" {
 			return d.DialContext(ctx, "tcp", stuckL.Addr().String())
+		}
+		if name == "g.whatsapp.net" {
+			if port != "443" {
+				return nil, errors.New("WhatsApp's chat server is asked for on 443")
+			}
+			return d.DialContext(ctx, "tcp", waL.Addr().String())
 		}
 		if port == "1119" {
 			bnetName.Store(name)
@@ -376,6 +394,40 @@ func TestEndToEnd(t *testing.T) {
 	nameless("eu.actual.battle.net")
 
 	testTelegram(t, st, gw, plan, gateCfg.Gate.HTTPSListen, &telegramDC, call)
+
+	// The WhatsApp app's own protocol, on each port it tries, reaches the chat
+	// server intact - for a plan that has WhatsApp, and no other.
+	whatsapp := func(addr, hello string) string {
+		c, err := net.Dial("tcp", addr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+		_, _ = c.Write([]byte(hello))
+		got := make([]byte, len(hello))
+		n, _ := io.ReadFull(c, got)
+		return string(got[:n])
+	}
+	waPorts := []string{gateCfg.Gate.HTTPSListen, gateCfg.Gate.HTTPListen, "127.0.0.1:5222"}
+	const waNew, waAgain = "WA\x05\x02\x00\x00\x24hello", "ED\x00\x01\x00\x00\x02rrWA\x05\x02\x00\x00\x24hello"
+	for _, addr := range waPorts {
+		if got := whatsapp(addr, waNew); got != "" {
+			t.Fatalf("WhatsApp on %s was carried for a plan without it", addr)
+		}
+	}
+	plan.Groups = append(plan.Groups, "whatsapp/main")
+	if err := st.SavePlan(plan); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { gw.SyncNow(); return whatsapp(waPorts[0], waNew) == waNew })
+	for _, addr := range waPorts {
+		for _, hello := range []string{waNew, waAgain} {
+			if got := whatsapp(addr, hello); got != hello {
+				t.Fatalf("WhatsApp on %s: sent %q, got back %q", addr, hello, got)
+			}
+		}
+	}
 
 	// A name outside the plan must not be carried.
 	if c, err := tls.Dial("tcp", gateCfg.Gate.HTTPSListen, &tls.Config{ServerName: "example.org", InsecureSkipVerify: true}); err == nil {

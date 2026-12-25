@@ -184,6 +184,16 @@ func PeekName(c net.Conn, timeout time.Duration) (string, *Conn, error) {
 	return PeekHost(rc, timeout)
 }
 
+// PeekBytes reads the first n bytes of a connection. The returned conn replays
+// them.
+func PeekBytes(c net.Conn, n int, timeout time.Duration) ([]byte, *Conn, error) {
+	_ = c.SetReadDeadline(time.Now().Add(timeout))
+	defer c.SetReadDeadline(time.Time{})
+	b := make([]byte, n)
+	k, err := io.ReadFull(c, b)
+	return b[:k], Rewind(c, b[:k]), err
+}
+
 // PeekHost reads an HTTP/1.x request head and returns its Host, without the
 // port. The returned conn replays everything that was read from the socket.
 func PeekHost(c net.Conn, timeout time.Duration) (string, *Conn, error) {

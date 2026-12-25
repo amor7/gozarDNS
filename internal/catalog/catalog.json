@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "categories": [
   {
    "id": "games",
@@ -13,6 +13,13 @@
    "name": {
     "fa": "فیلم و موسیقی",
     "en": "Media"
+   }
+  },
+  {
+   "id": "social",
+   "name": {
+    "fa": "پیام‌رسان و شبکهٔ اجتماعی",
+    "en": "Messaging & social"
    }
   },
   {
@@ -573,6 +580,434 @@
    ]
   },
   {
+   "id": "whatsapp",
+   "name": {
+    "fa": "واتساپ",
+    "en": "WhatsApp"
+   },
+   "category": "social",
+   "color": "#25D366",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "پیام، عکس و فایل، و نسخهٔ وب",
+      "en": "Messages, media and web version"
+     },
+     "heavy": false,
+     "domains": [
+      "wa.me",
+      "whatsapp.cc",
+      "whatsapp.com",
+      "whatsapp.info",
+      "whatsapp.net",
+      "whatsapp.org",
+      "whatsapp.tv",
+      "whatsappbrand.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "telegram",
+   "name": {
+    "fa": "تلگرام",
+    "en": "Telegram"
+   },
+   "category": "social",
+   "color": "#229ED9",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "پروکسی برنامه و نسخهٔ وب",
+      "en": "App proxy and web version"
+     },
+     "heavy": false,
+     "domains": [
+      "cdn-telegram.org",
+      "t.me",
+      "tdesktop.com",
+      "telegra.ph",
+      "telegram.dog",
+      "telegram.me",
+      "telegram.org",
+      "telesco.pe"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "facebook",
+   "name": {
+    "fa": "فیسبوک و مسنجر",
+    "en": "Facebook & Messenger"
+   },
+   "category": "social",
+   "color": "#0866FF",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "facebook-hardware.com",
+      "facebook.com",
+      "facebook.net",
+      "fb.com",
+      "fb.gg",
+      "fb.me",
+      "fb.watch",
+      "fbcdn.com",
+      "fbcdn.net",
+      "fbmessenger.com",
+      "fbsbx.com",
+      "fbsbx.net",
+      "fbthirdpartypixel.com",
+      "fbthirdpartypixel.net",
+      "fbthirdpartypixel.org",
+      "m.me",
+      "messenger.com",
+      "meta.com",
+      "metacareers.com",
+      "metastatus.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "instagram",
+   "name": {
+    "fa": "اینستاگرام",
+    "en": "Instagram"
+   },
+   "category": "social",
+   "color": "#E4405F",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "cdninstagram.com",
+      "facebook.com",
+      "facebook.net",
+      "fb.com",
+      "fbcdn.net",
+      "fbsbx.com",
+      "fbthirdpartypixel.com",
+      "ig.me",
+      "igcdn.com",
+      "igsonar.com",
+      "igtv.com",
+      "instagr.am",
+      "instagram.com",
+      "meta.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "threads",
+   "name": {
+    "fa": "Threads",
+    "en": "Threads"
+   },
+   "category": "social",
+   "color": "#101010",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "cdninstagram.com",
+      "facebook.com",
+      "facebook.net",
+      "fb.com",
+      "fbcdn.net",
+      "fbsbx.com",
+      "instagram.com",
+      "meta.com",
+      "threads.com",
+      "threads.net"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "x",
+   "name": {
+    "fa": "X (Twitter)",
+    "en": "X (Twitter)"
+   },
+   "category": "social",
+   "color": "#14171A",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "ads-twitter.com",
+      "cms-twdigitalassets.com",
+      "periscope.tv",
+      "pscp.tv",
+      "t.co",
+      "tweetdeck.com",
+      "twimg.com",
+      "twitter.com",
+      "twitter.map.fastly.net",
+      "twtrdns.net",
+      "twttr.com",
+      "twttr.net",
+      "x.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "youtube",
+   "name": {
+    "fa": "یوتیوب",
+    "en": "YouTube"
+   },
+   "category": "social",
+   "color": "#FF0000",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "ggpht.com",
+      "googlevideo.com",
+      "jnn-pa.googleapis.com",
+      "wide-youtube.l.google.com",
+      "youtu.be",
+      "youtube-nocookie.com",
+      "youtube-ui.l.google.com",
+      "youtube.com",
+      "youtube.googleapis.com",
+      "youtubeeducation.com",
+      "youtubeembeddedplayer.googleapis.com",
+      "youtubei.googleapis.com",
+      "youtubekids.com",
+      "yt.be",
+      "yt3.googleusercontent.com",
+      "ytimg.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tiktok",
+   "name": {
+    "fa": "تیک‌تاک",
+    "en": "TikTok"
+   },
+   "category": "social",
+   "color": "#FE2C55",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "bytedapm.com",
+      "muscdn.com",
+      "musical.ly",
+      "p16-tiktokcdn-com.akamaized.net",
+      "tik-tokapi.com",
+      "tiktok-row.net",
+      "tiktok.com",
+      "tiktokcdn-eu.com",
+      "tiktokcdn-us.com",
+      "tiktokcdn-us.com.edgesuite.net",
+      "tiktokcdn.com",
+      "tiktokcdn.com.akamaized.net",
+      "tiktokcdn.com.edgesuite.net",
+      "tiktokd.net",
+      "tiktokd.org",
+      "tiktokeu-cdn.com",
+      "tiktokrow-cdn.com",
+      "tiktokstaticb.com",
+      "tiktokv.com",
+      "tiktokv.com.edgekey.net",
+      "tiktokv.com.edgesuite.net",
+      "tiktokv.eu",
+      "tiktokv.us",
+      "tiktokvapp.com",
+      "tiktokw.eu",
+      "tiktokw.us",
+      "ttcdn-us.com",
+      "ttlivecdn.com",
+      "ttoverseaus.net",
+      "ttwstatic.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "snapchat",
+   "name": {
+    "fa": "اسنپ‌چت",
+    "en": "Snapchat"
+   },
+   "category": "social",
+   "color": "#E8C400",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "sc-cdn.net",
+      "sc-gw.com",
+      "sc-static.net",
+      "snap-dev.net",
+      "snap.com",
+      "snapads.com",
+      "snapchat.com",
+      "snapkit.co"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "signal",
+   "name": {
+    "fa": "سیگنال",
+    "en": "Signal"
+   },
+   "category": "social",
+   "color": "#3A76F0",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "signal.art",
+      "signal.group",
+      "signal.link",
+      "signal.me",
+      "signal.org",
+      "signal.tube",
+      "whispersystems.org"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reddit",
+   "name": {
+    "fa": "Reddit",
+    "en": "Reddit"
+   },
+   "category": "social",
+   "color": "#FF4500",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "redd.it",
+      "reddit.app.link",
+      "reddit.com",
+      "reddit.map.fastly.net",
+      "reddithelp.com",
+      "redditinc.com",
+      "redditmail.com",
+      "redditmedia.com",
+      "redditspace.com",
+      "redditstatic.com",
+      "redditstatus.com",
+      "reddituploads.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pinterest",
+   "name": {
+    "fa": "Pinterest",
+    "en": "Pinterest"
+   },
+   "category": "social",
+   "color": "#BD081C",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "pin.it",
+      "pinimg.com",
+      "pinimg.com.cdn.cloudflare.net",
+      "pinterest.com",
+      "pinterest.map.fastly.net",
+      "pinterestmail.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "linkedin",
+   "name": {
+    "fa": "لینکدین",
+    "en": "LinkedIn"
+   },
+   "category": "social",
+   "color": "#0A66C2",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "licdn.com",
+      "linkedin.com",
+      "lnkd.in"
+     ]
+    }
+   ]
+  },
+  {
    "id": "openai",
    "name": {
     "fa": "ChatGPT",
@@ -616,6 +1051,38 @@
      "domains": [
       "anthropic.com",
       "claude.ai"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "metaai",
+   "name": {
+    "fa": "Meta AI / Muse",
+    "en": "Meta AI / Muse"
+   },
+   "category": "ai",
+   "color": "#0668E1",
+   "groups": [
+    {
+     "id": "main",
+     "name": {
+      "fa": "همهٔ دامنه‌ها",
+      "en": "Everything"
+     },
+     "heavy": false,
+     "domains": [
+      "facebook.com",
+      "facebook.net",
+      "fbcdn.net",
+      "fbsbx.com",
+      "llama.com",
+      "meta.ai",
+      "meta.com",
+      "metaaiusercontent.com",
+      "metaaivm.com",
+      "muse.ai",
+      "vibes.ai"
      ]
     }
    ]
@@ -984,35 +1451,6 @@
       "surveys.google.com",
       "tagmanager.google.com",
       "withgoogle.com"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "telegram",
-   "name": {
-    "fa": "تلگرام",
-    "en": "Telegram"
-   },
-   "category": "work",
-   "color": "#229ED9",
-   "groups": [
-    {
-     "id": "main",
-     "name": {
-      "fa": "پروکسی برنامه و نسخهٔ وب",
-      "en": "App proxy and web version"
-     },
-     "heavy": false,
-     "domains": [
-      "cdn-telegram.org",
-      "t.me",
-      "tdesktop.com",
-      "telegra.ph",
-      "telegram.dog",
-      "telegram.me",
-      "telegram.org",
-      "telesco.pe"
      ]
     }
    ]
