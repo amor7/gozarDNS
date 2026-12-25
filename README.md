@@ -93,6 +93,7 @@ That's it. Open the console, adjust the two starter plans, and send customers th
 | **80, 443** tcp | proxied traffic, customer portal (by domain) | egress, answering gates only; console (by domain) |
 | **2053, 2083, 2087, 2096** tcp | alternative HTTPS ports (Discord voice uses these) | same, answering gates only |
 | **1119** tcp | Battle.net app sign-in and game versions | same, answering gates only |
+| **5222** tcp | WhatsApp app, when it cannot use 443 | — |
 | **8443** tcp | customer portal by IP | — |
 | **3478** udp | STUN for console NAT detection | — |
 | **7443** tcp | — | gate sync API |
@@ -152,7 +153,8 @@ node tools/screenshots/shoot.mjs  # regenerate docs/screenshots
 
 * Upload is not capped, only download.
 * Traffic is carried twice (gate and hub): a customer's 1 GB costs about 2 GB on each server.
-* Services that don't use HTTP(S), or that resolve names without system DNS, can't be routed by DNS.
+* WhatsApp's messages, media and web version are carried; its voice and video calls are UDP to addresses DNS never sees, and are not. The same goes for calls in other messaging apps.
+* Other services that don't use HTTP(S), or that resolve names without system DNS, can't be routed by DNS.
 
 ## License
 

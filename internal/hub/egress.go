@@ -23,6 +23,9 @@ import (
 var googleSuffixes = []string{
 	"google.com", "googleapis.com", "gstatic.com", "googleusercontent.com", "google",
 	"withgoogle.com", "googlevideo.com", "ggpht.com", "gvt1.com",
+	// A YouTube video address only works for the address that asked for it, so
+	// these have to leave the same way googlevideo.com does.
+	"youtube.com", "youtube-nocookie.com", "youtubekids.com",
 }
 
 // consoleSuffixes are served over plain HTTP by their CDNs. Their port 443
